@@ -37,7 +37,7 @@ python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --re
 
 CI：
 
-- run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 仍在运行。
+- run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
 - run `46460662550`（`47ad5c0`）至 `46461615343`（`d37f909`）已触发；`5b69126` 修复验收 bundle 自触发白名单，`e695751` 进一步按精确 UTF-8 字节写 JUnit，最新 CI 结果待记录。
 

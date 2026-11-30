@@ -80,7 +80,7 @@ python scripts/run_hermes_compare.py
 - 添加 Apache-2.0 `LICENSE`，`pyproject.toml` 增加许可证元数据，`uv lock --check` 通过。
 - 新增 `CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，README 增加社区/发布链接和 Windows 测试说明。
 - 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
-- 提交 `a393fb2` 已推送，触发 CI run `46458483630`；`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）均已通过，integration 仍在运行。
+- 提交 `a393fb2` 触发 CI run `46458483630`：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归；提交 `d342237` 更新交付状态与审计测试入口。
 - 最新提交 `d342237` 已推送，触发 CI run `46459303590`；`windows-pack` 已通过。
 - `pnpm build` 生产构建通过。

@@ -12,7 +12,7 @@ from pathlib import Path
 
 FINGERPRINT = "A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89"
 DISTRIBUTION = "trixie"
-VERSION = "0.4.9.14-1~d13.trixie+1"
+VERSION = "0.4.9.17-1~d13.trixie+1"
 BASE = "https://deb.torproject.org/torproject.org"
 ROOT = Path("/var/lib/aether-tor-build")
 GNUPGHOME = ROOT / "gnupg"
