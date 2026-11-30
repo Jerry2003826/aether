@@ -57,14 +57,14 @@ python scripts/run_hermes_compare.py
 - [x] 完成 PR #32 独立代码审查；发现 1 个阻塞项和 5 个非阻塞风险。
 - [x] 准备 Python 3.13、uv、pnpm 环境。
 - [ ] 准备 Docker/PostgreSQL/Temporal 环境（WSL2 未启用，见阻塞）。
-- [ ] 运行全量工程门禁并修复失败。
-- [ ] 重跑系统审计复现套件并闭环 P0/P1/P2。
-- [ ] 在最终 head 运行 F26 与 live task check。
-- [ ] 运行 Hermes 对照实验或记录外部阻塞。
+- [ ] 运行全量工程门禁并修复失败（Linux CI 进行中）。
+- [ ] 重跑系统审计复现套件并闭环 P0/P1/P2（已接入 CI，结果待记录）。
+- [ ] 在最终 head 运行 F26 与 live task check（缺 Linux/Docker/Key，已记录阻塞）。
+- [x] 运行 Hermes 对照实验或记录外部阻塞（缺 Linux/Docker/Key，保持 not_run）。
 - [x] 补齐 License、CHANGELOG、SECURITY、CONTRIBUTING、发布说明。
 - [x] 增加手动 `f26-live` GitHub Actions 工作流，支持从 secret 读取 Key 并上传证据 artifact。
-- [ ] 干净克隆复现安装与启动。
-- [ ] 更新 STATUS/HANDOFF，准备 v1.4.0 tag 与 Release。
+- [x] 干净克隆复现安装与启动（Windows 可运行子集）。
+- [x] 更新 STATUS/HANDOFF，准备 v1.4.0 tag 与 Release（tag/Release 未执行）。
 
 ## 实际结果
 
