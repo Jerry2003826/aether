@@ -1,4 +1,5 @@
 """Reference/pack checks, not live application integration tests."""
+import tempfile
 import unittest
 from pathlib import Path
 import yaml
@@ -6,6 +7,7 @@ from pydantic import ValidationError
 from reference.models import Plan,TaskNode
 from reference.core import validate_plan,ready_nodes
 from scripts.verify_freeze import verify,graph_order
+from scripts.acceptance_report import _write_bundle_junit
 ROOT=Path(__file__).resolve().parents[1]
 
 def chain(count:int)->Plan:
@@ -40,5 +42,11 @@ class PackChecks(unittest.TestCase):
         with self.assertRaises(ValueError):graph_order([{'id':'a','depends_on':[]},{'id':'a','depends_on':[]}])
     def test_full_spec_consistency(self):
         self.assertEqual(verify(ROOT)['result'],'passed')
+    def test_acceptance_bundle_junit_bytes_are_exact(self):
+        text='<testsuite>\n  <testcase name="ok"/>\n</testsuite>\n'
+        with tempfile.TemporaryDirectory() as temporary:
+            destination=Path(temporary)/'junit.xml'
+            _write_bundle_junit(text,destination)
+            self.assertEqual(destination.read_bytes(),text.encode('utf-8'))
 
 if __name__=='__main__':unittest.main()

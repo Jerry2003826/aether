@@ -418,29 +418,30 @@ def test_report_script_bundle_does_not_invalidate_its_own_evidence(tmp_path: Pat
     chain = _Chain(tmp_path)
     head = _git(chain.repo, "rev-parse", "HEAD")
     junit = chain.tmp / "junit.xml"
-    junit.write_text(
-        '<testsuite tests="1" failures="0" errors="0" skipped="0">'
-        "<properties>"
-        f'<property name="aether.git_commit" value="{head}"/>'
-        '<property name="aether.environment" value="synthetic"/>'
-        '<property name="aether.mode" value="live"/>'
-        f'<property name="aether.config_sha256" value="{_CONFIG}"/>'
-        f'<property name="aether.artifact.acceptance" value="{chain.evidence_sha}"/>'
-        '<property name="aether.required_cases" value="mod::ok"/>'
-        "</properties>"
-        '<testcase classname="mod" name="ok"/>'
-        "</testsuite>",
-        encoding="utf-8",
+    junit_text = (
+        '<testsuite tests="1" failures="0" errors="0" skipped="0">\n'
+        "  <properties>\n"
+        f'    <property name="aether.git_commit" value="{head}"/>\n'
+        '    <property name="aether.environment" value="synthetic"/>\n'
+        '    <property name="aether.mode" value="live"/>\n'
+        f'    <property name="aether.config_sha256" value="{_CONFIG}"/>\n'
+        f'    <property name="aether.artifact.acceptance" value="{chain.evidence_sha}"/>\n'
+        '    <property name="aether.required_cases" value="mod::ok"/>\n'
+        "  </properties>\n"
+        '  <testcase classname="mod" name="ok"/>\n'
+        "</testsuite>\n"
     )
+    junit_bytes = junit_text.encode("utf-8")
+    junit.write_bytes(junit_bytes)
     binding = {
         "git_commit": head,
         "environment": "synthetic",
         "mode": "live",
         "config_sha256": _CONFIG,
-        "artifact_hashes": {"junit": _sha(junit), "acceptance": chain.evidence_sha},
+        "artifact_hashes": {"junit": hashlib.sha256(junit_bytes).hexdigest(), "acceptance": chain.evidence_sha},
     }
     bundle = chain.repo / "reports" / "f26_acceptance_result_bundle.json"
-    bundle.write_text(json.dumps({"kind": "f26_acceptance_bundle", "junit": junit.read_text(encoding="utf-8"), "binding": binding}), encoding="utf-8")
+    bundle.write_text(json.dumps({"kind": "f26_acceptance_bundle", "junit": junit_text, "binding": binding}), encoding="utf-8")
     assert report_script.main(["--status", str(chain.status), "--bundle", str(bundle)]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["live_ready"] is True

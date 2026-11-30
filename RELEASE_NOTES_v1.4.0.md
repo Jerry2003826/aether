@@ -19,6 +19,8 @@ AETHER v1.4.0 是本地/私有部署、单所有者、多项目隔离的可持�
 - 技能提升量改为配对 McNemar 与 paired bootstrap。
 - 评分收集超时、JUnit 实体攻击、pgvector 精度、SSE、离线 token 计数和检索缓存上限修复。
 - Windows 中文环境规格检查显式使用 UTF-8。
+- F26 只使用现场 BGE 编码器，live readiness 拒绝被忽略的运行时配置覆盖。
+- 验收报告从白名单内的 bundle 读取 JUnit/binding，避免报告输入触发自身证据检查。
 
 ## 安装与升级
 
@@ -40,7 +42,7 @@ AETHER v1.4.0 是本地/私有部署、单所有者、多项目隔离的可持�
 - `live_ready`: 以最终 `STATUS.json` 和 F26 证据链为准
 - `comparative_evidence`: 以最终 Hermes 对照报告为准；未运行时保持 `not_run`
 
-完整命令、提交、产物哈希和剩余风险见 `reports/HANDOFF.md`。
+完整命令、提交、产物哈希和剩余风险见 `reports/HANDOFF.md`。没有本机 Linux/Docker 时，可手动运行 GitHub Actions 的 `f26-live` 工作流；它从 secret 读取模型 Key 并上传证据 artifact，不会自动运行。
 
 ## 平台与限制
 

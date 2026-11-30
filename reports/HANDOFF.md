@@ -1,6 +1,6 @@
 # 交接
 
-## 当前交接（分支 `release/v1.4.0`，代码 `47ad5c0`，2026-12-01）
+## 当前交接（分支 `release/v1.4.0`，代码 `5b69126`，2026-12-01）
 
 目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，没有合并或打 tag。
 
@@ -9,7 +9,7 @@
 - 审查 PR #32 的 74 个变更文件、3385 insertions/227 deletions；sys01 原子性未发现阻塞问题。
 - 修复独立审查的阻塞项：F26 只调用现场 BGE 编码器，不再读取 `config/retrieval/measured.json`；`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
 - 修复镜像准备静默构建超过 75 秒被误判停滞的问题；镜像准备仍受自己的 timeout 约束（ADR-F56）。
-- 放宽 blocking readline 测试的时序容差；集成测试清理 bootstrap secret；UUID 的 `urn:uuid:` 形式先规范化再查询；`make acceptance-report` 改为加载可选 `reports/acceptance-binding.json`。
+- 放宽 blocking readline 测试的时序容差；集成测试清理 bootstrap secret；UUID 的 `urn:uuid:` 形式先规范化再查询；`make acceptance-report` 改为从白名单内的 `reports/f26_acceptance_result_bundle.json` 读取 JUnit/binding，临时 JUnit 放在仓库外，避免报告输入自己触发证据白名单。
 - 修复 Windows 中文默认 GBK 导致规格校验失败的问题，所有规格文本显式 UTF-8（ADR-F54）；新增 `windows-pack` CI job。
 - 添加 Apache-2.0 `LICENSE`、`CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，`pyproject.toml` 增加许可证元数据。
 - 系统审计第一轮 `repro/` 回归套件取回仓库并接入 Linux integration CI；新增 `reports/audits/system_round1/CLOSURE.md` 与 `make test-audit`。
@@ -39,7 +39,7 @@ CI：
 
 - run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 仍在运行。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
-- run `46460662550`（`47ad5c0`）、`46460886905`（`ac6064a`）已触发；最新代码还包含 `c1bcd03` 文档和 `2a240b6` F26 live 工作流，CI 结果待记录。
+- run `46460662550`（`47ad5c0`）至 `46461615343`（`d37f909`）已触发；最新 `5b69126` 还修复了验收 bundle 自触发白名单的问题，CI 结果待记录。
 
 ### 阻塞与边界
 

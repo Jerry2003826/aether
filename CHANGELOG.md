@@ -24,6 +24,8 @@
 - 技能提升量改为配对 McNemar 检验与 paired bootstrap。
 - 评分收集超时、JUnit 实体攻击、pgvector 精度、SSE 换行、离线 token 计数和检索缓存上限。
 - Windows 中文环境下规格校验脚本显式使用 UTF-8。
+- F26 只使用现场 BGE 编码器，live readiness 拒绝被忽略的运行时配置覆盖。
+- 验收报告支持白名单 bundle 输入；新增手动 `f26-live` 验收工作流。
 
 ### 验收状态
 

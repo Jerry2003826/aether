@@ -7,13 +7,17 @@ import json
 import tempfile
 from pathlib import Path
 
-from aether_worker.acceptance_report import build_report
-
 ROOT = Path(__file__).resolve().parents[1]
 _BUNDLE_KIND = "f26_acceptance_bundle"
 
 
+def _write_bundle_junit(text: str, destination: Path) -> None:
+    destination.write_bytes(text.encode("utf-8"))
+
+
 def main(argv: list[str] | None = None) -> int:
+    from aether_worker.acceptance_report import build_report
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--junit", type=Path, default=ROOT / "reports" / "junit.xml")
     parser.add_argument("--status", type=Path, default=ROOT / "STATUS.json")
@@ -30,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
             if bundle.get("kind") != _BUNDLE_KIND or not isinstance(bundle.get("junit"), str) or not isinstance(bundle.get("binding"), dict):
                 raise SystemExit("invalid acceptance bundle")
             junit = Path(temporary) / "junit.xml"
-            junit.write_text(bundle["junit"], encoding="utf-8")
+            _write_bundle_junit(bundle["junit"], junit)
             binding = bundle["binding"]
         report = build_report(junit, args.status, binding=binding)
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
