@@ -12,6 +12,7 @@ from sqlalchemy import text
 from aether_storage.artifacts import ArtifactStore
 from aether_storage.db import Database
 from aether_worker.goal_effect import WorkerEndpoints, materialize_goal_effect
+from tests.integration.goal_approval import record_owner_approval
 from tests.integration.test_auth import ORIGIN, _bootstrap
 
 KEY = "synthetic-audit-key"
@@ -74,6 +75,10 @@ def worker_db(role_urls: dict[str, str]) -> Database:
     return Database(role_urls["aether_worker"])
 
 
+def approve_task(role_urls: dict[str, str], *, owner_id: str, project_id: str, task_id: str) -> str:
+    return record_owner_approval(worker_db(role_urls), owner_id=owner_id, project_id=project_id, task_id=task_id)
+
+
 def store_for(client, role_urls: dict[str, str]) -> ArtifactStore:
     return ArtifactStore(client.app.state.settings.artifact_root, worker_db(role_urls))
 
@@ -104,6 +109,7 @@ def answered_task(client, role_urls: dict[str, str], *, delete_answer: bool) -> 
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": FACT_GOAL})
     assert created.status_code == 202, created.text
     payload = {"project_id": project_id, "task_id": created.json()["resource_id"], "command_id": created.json()["command_id"]}
+    approve_task(role_urls, owner_id=owner, project_id=project_id, task_id=payload["task_id"])
     assert materialize_goal_effect(scripted, payload)["status"] == "SUCCEEDED"
     answer = rows(
         worker_db(role_urls),

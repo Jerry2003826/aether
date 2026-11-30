@@ -19,7 +19,7 @@ from sqlalchemy import text
 
 from aether_storage.db import Database
 from aether_worker.service import route_pending
-from audit_helpers import key, project, second_project, store_for
+from audit_helpers import approve_task, key, project, second_project, store_for
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -121,6 +121,7 @@ def test_documented_worker_survives_a_duplicate_source_and_keeps_running_tasks(c
     task = client.post(f"/v1/projects/{other}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": "请根据已上传资料回答沸点"})
     assert task.status_code == 202, task.text
     task_id = task.json()["resource_id"]
+    approve_task(role_urls, owner_id=owner, project_id=other, task_id=task_id)
 
     env = os.environ.copy()
     env.update(

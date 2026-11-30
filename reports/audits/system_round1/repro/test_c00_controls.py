@@ -8,7 +8,7 @@ from sqlalchemy.exc import DBAPIError
 
 from aether_storage.db import Database
 from aether_worker.goal_effect import materialize_goal_effect
-from audit_helpers import endpoints, fake_transport, key, project, second_project, store_for
+from audit_helpers import approve_task, endpoints, fake_transport, key, project, second_project, store_for
 
 
 def test_control_cross_project_source_is_rejected_before_any_call(client, role_urls, monkeypatch) -> None:
@@ -27,6 +27,7 @@ def test_control_cross_project_source_is_rejected_before_any_call(client, role_u
         json={"goal": "根据资料回答每分钟多少次", "allowed_source_ids": [foreign.json()["artifact_id"]]},
     )
     payload = {"project_id": project_id, "task_id": created.json()["resource_id"], "command_id": created.json()["command_id"]}
+    approve_task(role_urls, owner_id=_owner, project_id=project_id, task_id=payload["task_id"])
     result = materialize_goal_effect(endpoints(role_urls, store_for(client, role_urls).root), payload)
     assert state["calls"] == 0
     assert result["status"] == "NEEDS_REVIEW" and result["stop_reason"] == "allowed_sources_invalid"

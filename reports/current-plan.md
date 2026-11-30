@@ -82,7 +82,7 @@ python scripts/run_hermes_compare.py
 - 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
 - 提交 `a393fb2` 触发 CI run `46458483630`：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归；提交 `d342237` 更新交付状态与审计测试入口。
-- 发布 PR #33 已创建。CI run `46463756209`（`20b7d92`）：`windows-pack` 通过；`pack-and-unit` 为 1338 passed / 1 failed，失败是 F26 回归测试的假向量维度与真实 `DIMENSION=1024` 不一致，已在 `802d89f` 修正；integration 仍在运行。
+- 发布 PR #33 已创建。CI run `46463756209`（`20b7d92`）：`windows-pack` 通过；`pack-and-unit` 为 1338 passed / 1 failed，失败是 F26 回归测试的假向量维度与真实 `DIMENSION=1024` 不一致，已在 `802d89f` 修正；主 integration 430 项通过。审计 repro 为 33 passed / 14 failed，失败均为旧用例未适配所有者批准或现行技能评测合同，已补齐审批 setup 并复用维护中的 P2-04 集成测试，待最终 CI 复跑。
 - `pnpm build` 生产构建通过。
 - 独立审查阻塞项已修：F26 改为只调用现场 BGE 编码器，`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
 - 非阻塞风险已修：镜像准备阶段不再套用角色停滞阈值（ADR-F56）；放宽 blocking readline 测试的 50ms 时序容差；集成测试清理 bootstrap secret；UUID 形式先规范化再查询；`make acceptance-report` 改为从白名单内的 `reports/f26_acceptance_result_bundle.json` 读取 JUnit/binding，临时 JUnit 放仓库外，避免报告输入自己触发证据白名单。

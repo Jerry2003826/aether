@@ -10,7 +10,7 @@ import psycopg
 from aether_storage.bootstrap import ensure_database
 from aether_worker.goal_effect import materialize_goal_effect
 from aether_worker.supply import SBOM_TABLES, backup_project, restore_project
-from audit_helpers import endpoints, key, project, store_for
+from audit_helpers import approve_task, endpoints, key, project, store_for
 
 FRESH = "aether_audit_restore"
 FACT = "事实：水在标准大气压下于一百摄氏度沸腾。"
@@ -44,13 +44,14 @@ def test_restore_keeps_bytes_written_after_the_backup(client, role_urls, aether_
 
 
 def test_restore_does_not_abort_when_a_task_finished_after_the_backup(client, role_urls, aether_admin, tmp_path) -> None:
-    _owner, project_id, headers = project(client)
+    owner, project_id, headers = project(client)
     _upload(client, project_id, headers, f"{FACT}\n")
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": "请根据已上传资料回答沸点"})
     assert created.status_code == 202, created.text
     root = client.app.state.settings.artifact_root
     backup_project(aether_admin, root, tmp_path / "backup")
     payload = {"project_id": project_id, "task_id": created.json()["resource_id"], "command_id": created.json()["command_id"]}
+    approve_task(role_urls, owner_id=owner, project_id=project_id, task_id=payload["task_id"])
     assert materialize_goal_effect(endpoints(role_urls, store_for(client, role_urls).root, provider="scripted"), payload)["status"] == "SUCCEEDED"
     error = None
     try:
@@ -61,11 +62,12 @@ def test_restore_does_not_abort_when_a_task_finished_after_the_backup(client, ro
 
 
 def test_backup_rebuilds_a_fresh_database(client, role_urls, admin_url, aether_admin, tmp_path) -> None:
-    _owner, project_id, headers = project(client)
+    owner, project_id, headers = project(client)
     _upload(client, project_id, headers, f"{FACT}\n")
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": "请根据已上传资料回答沸点"})
     assert created.status_code == 202, created.text
     payload = {"project_id": project_id, "task_id": created.json()["resource_id"], "command_id": created.json()["command_id"]}
+    approve_task(role_urls, owner_id=owner, project_id=project_id, task_id=payload["task_id"])
     assert materialize_goal_effect(endpoints(role_urls, store_for(client, role_urls).root, provider="scripted"), payload)["status"] == "SUCCEEDED"
     root = client.app.state.settings.artifact_root
     backup_project(aether_admin, root, tmp_path / "backup")
