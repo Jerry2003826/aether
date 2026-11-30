@@ -61,6 +61,8 @@ V1 只建立一个所有者。数据库约束 `one_owner_v1` 使第二次创建�
 
 控制面是 Python 3.13，前端是 Node 24，依赖服务是 PostgreSQL 17（pgvector）和 Temporal。版本与镜像摘要在 `uv.lock`、`apps/web/pnpm-lock.yaml` 和 [`infra/compose.yaml`](infra/compose.yaml)。
 
+完整单元/集成测试依赖 Linux 语义（`fcntl`、`O_DIRECTORY`、Unix socket 和 Linux 容器）。Windows 上请使用 WSL2 或 Linux CI；Windows 原生 Python 可运行规格检查、参考测试和前端 typecheck 等子集。
+
 ```sh
 uv sync --locked --no-build
 ```
@@ -236,7 +238,7 @@ F00–F27 的 `status` 都是 `done`。`readiness`：
 |---|---|
 | `kernel_engineering` | `passed` |
 | `product_engineering` | `passed` |
-| `live_ready` | `passed` |
+| `live_ready` | `pending` |
 | `codegraph_enabled` | `passed` |
 | `comparative_evidence` | `not_run` |
 
@@ -279,3 +281,10 @@ Hermes 四组在 head `fcceba5` 上用 live key 探测过一次，原样结果�
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 冻结决策 |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | 上游依据 |
 | [`tasks/backlog.yaml`](tasks/backlog.yaml) | 任务队列 |
+
+## 社区与发布
+
+- [License](LICENSE)：Apache-2.0
+- [贡献指南](CONTRIBUTING.md)
+- [安全策略](SECURITY.md)
+- [变更记录](CHANGELOG.md)

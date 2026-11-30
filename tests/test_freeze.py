@@ -28,7 +28,7 @@ class LongHorizonReferenceTests(unittest.TestCase):
     def test_running_parent_does_not_release_child(self):
         self.assertEqual(ready_nodes(chain(8),{'n00'}, {'n01'}),[])
     def test_depth_configuration_consistent(self):
-        cfg=yaml.safe_load((ROOT/'config/policy.example.yaml').read_text())
+        cfg=yaml.safe_load((ROOT/'config/policy.example.yaml').read_text(encoding='utf-8'))
         self.assertEqual(cfg['limits']['max_depth'],32)
 
 class PackChecks(unittest.TestCase):

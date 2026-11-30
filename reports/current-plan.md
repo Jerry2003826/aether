@@ -1,28 +1,97 @@
-# R8-B 开源库替换
+# 当前执行计划：AETHER v1.4.0 发布收尾
 
-任务：变基到 `ab1ebef` 之后，把编码执行、技能用例调度、API 请求体、非密钥配置、密钥扫描和容器/进程检查换成固定版本的开源库。沙箱策略、凭证分离、预算账本、ArtifactStore、SSRF、审批和 CodeGraph adapter 保持手写。采集解析已是 ADR-F41，威胁情报浏览器已是 ADR-F43，本决定记为 ADR-F42。不改 `contracts/`、`reference/` 和 `readiness.live_ready`。
+## 任务与目标
 
-拟改路径：
+- 任务 ID：`release-v1.4.0`
+- 目标：审查并合并 PR #32，闭环系统审计，跑通最终提交的全量工程门禁与 live 验收，补齐文档、License 和发布材料，形成可复现的 v1.4.0 发布。
+- 当前分支：`release/v1.4.0`
+- 起始基线：`d20de3b`（PR #32 head），上游 `main` 为 `8e90c91`。
 
-- `services/worker/aether_worker/coding_sandbox.py`、`openhands_sandbox_entry.py`、`coding_protocol.py`、`openhands_image.py`、`container_runtime.py`
-- `services/worker/aether_worker/skill_execute.py`、`secret_scan.py`、`runtime_config.py`、`role_launch.py`、`runner.py`
-- `services/api/aether_api/body_models.py`、`settings.py` 以及调用这些模型的路由
-- `infra/openhands-sandbox.Dockerfile`、`.github/workflows/ci.yml`、`.gitleaks.toml`
-- `docs/DECISIONS.md`、`docs/04_execution.md`、`docs/08_api_ui.md`、`docs/10_operations.md`、`README.md`、`MASTER_SPEC.md`
+## 相关合同与权威文档
 
-测试命令：
+- `AGENTS.md`
+- `docs/00_FREEZE.md`
+- `docs/01_product.md`
+- `docs/11_delivery.md`
+- `docs/DECISIONS.md`（ADR-F50～F53）
+- `tasks/backlog.yaml`
+- `STATUS.json`
+- `reports/HANDOFF.md`
+- `reports/audits/system_round1/`
+
+## 拟修改路径
+
+- `reports/current-plan.md`
+- `reports/HANDOFF.md`
+- `STATUS.json`
+- `README.md`
+- `MASTER_SPEC.md`
+- `LICENSE`
+- `CHANGELOG.md`
+- `SECURITY.md`
+- `CONTRIBUTING.md`
+- `RELEASE_NOTES_v1.4.0.md`
+- 以及门禁/live 验收暴露的真实缺陷所需的最小代码与测试路径。
+
+## 可复现测试命令
 
 ```text
-uv run --locked --no-build python scripts/verify_freeze.py
-uv run --locked --no-build python -m unittest discover -s tests -p 'test_*.py'
-uv run --locked --no-build pytest -q tests/unit
-gitleaks detect --source . --config .gitleaks.toml --redact --no-banner
+make check-pack
+make test-reference
+make test-unit
+make test-integration
+make test-security
+make acceptance-report
+pnpm typecheck
+python scripts/doctor.py --require-services
+python scripts/run_f26_acceptance.py --out reports/f26_acceptance_result_<HEAD>.json
+python scripts/run_live_task_check.py --out reports/live_task_check.json
+python scripts/run_hermes_compare.py
 ```
 
-进度：编码作业由 OpenHands Agent 生成补丁。`relay_chat` 用编码作业的 fencing 和 operation 租约做一次一票，不改 `tasks.status`。聊天补全忽略请求体 timeout，只转发白名单字段。协议判定前用基线测试覆盖副本并核对哈希。模型套接字是属主权限加 uid 65534 的 POSIX ACL。编码容器的工作目录不再是 `/tmp`。沙箱策略仍手写，内存和 swap 上限是 805306368。`JOB_IMAGE` 常量未改。`f27.codegraph_enabled` 仍是 true。`live_ready` 仍是 pending。
+## 进度
 
-结果：变基到 `origin/main` 的 `ab1ebef`。ADR-F41 与 ADR-F43 保留，ADR-F42 仍是编码中继。`playwright` 钉在 `==1.64.0`，控制面仍有 pydantic-evals、pydantic-settings、detect-secrets、docker 与 psutil。编码中继在有 `AETHER_LIVE_MODEL_ALIAS` 时把上游模型换成该别名，并同时计量 JSON 与 SSE usage。单轮预留默认 4096 token，可按次追加到任务非验收上限；实测量超过预留时按实际 token 结清并释放冻结。Agent 未正常结束或被预算拒绝时作业是 FAILED。2026-10-16 本地冻结检查通过（`api_operations` 50），参考套件 76 OK（1.290s），单元 361 passed、1 warning（42.67s）。本机没有 Docker、Postgres 和 Temporal。这次预留修正的 CI 还没有记入。没有合并。`live_ready` 仍是 pending。
+- [x] 读取仓库规则、冻结范围、产品定义、交付状态和交接记录。
+- [x] 确认主分支 CI 为 success，PR #32 为 open 且 CI 为 success。
+- [x] 创建 `release/v1.4.0` 分支，基线为 PR #32 head `d20de3b`。
+- [ ] 完成 PR #32 代码审查。
+- [x] 准备 Python 3.13、uv、pnpm 环境。
+- [ ] 准备 Docker/PostgreSQL/Temporal 环境（WSL2 未启用，见阻塞）。
+- [ ] 运行全量工程门禁并修复失败。
+- [ ] 重跑系统审计复现套件并闭环 P0/P1/P2。
+- [ ] 在最终 head 运行 F26 与 live task check。
+- [ ] 运行 Hermes 对照实验或记录外部阻塞。
+- [x] 补齐 License、CHANGELOG、SECURITY、CONTRIBUTING。
+- [ ] 补齐发布说明。
+- [ ] 干净克隆复现安装与启动。
+- [ ] 更新 STATUS/HANDOFF，准备 v1.4.0 tag 与 Release。
 
-修正：入口不再挡住 LLM 栈。`file_editor` 和 `terminal` 由 Agent 调用。容器只挂一个模型 Unix socket。没有用量时 `mark_unknown`，不再按 0 结算。套接字不再对 other 开放。桥接半关闭不再从 `finally` 返回。
+## 实际结果
 
-阻塞：本机没有 Docker。`test_openhands_agent_edits_through_the_gateway_and_settles_tokens` 要由 CI 的 integration 证明；缺 Docker 时该测试失败，不跳过。
+- `git diff --check main...origin/cloud/r11-flake`：通过。
+- PR #32 变更规模：74 个文件，3385 insertions，227 deletions。
+- 安装 uv 0.13.10，创建项目 `.venv`，Python 3.13.18。
+- `uv sync --locked --no-build`：成功，172 个包。
+- `make check-pack` 等价命令：首次因 Windows GBK 默认编码失败；修复为显式 UTF-8 后通过（28 任务、26 核心、50 API 操作）。
+- `make test-reference` 等价命令：76 项全部通过。
+- `pnpm install --frozen-lockfile` 与 `pnpm typecheck`：通过。
+- Gitleaks 8.30.1（Windows x64，sha256 已核对）：`no leaks found`。
+- Windows 原生单元测试收集失败：86 个 collection error，根因是项目依赖 Linux 的 `fcntl`、`O_DIRECTORY`、Unix socket；不是产品断言失败。
+- 添加 Apache-2.0 `LICENSE`，`pyproject.toml` 增加许可证元数据，`uv lock --check` 通过。
+- 新增 `CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`，README 增加社区/发布链接和 Windows 测试说明。
+- 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；后续根据 CI 结果修正过时断言。
+
+## 阻塞
+
+- Windows 10 的 WSL 与 VirtualMachinePlatform 功能均为 Disabled；完整 Linux 单元/集成测试需要在 WSL2/Linux CI 运行。
+- Docker Desktop 未安装，PostgreSQL/Temporal 本机服务未启动。
+- `AETHER_LIVE_MODEL_KEY/BASE/ALIAS` 均未设置；F26 与 Hermes live 实验当前只能记录 blocked，不能伪造通过。
+- 真实 Key 不得写入仓库、聊天记录或 GitHub secrets。
+
+## 新发现与决策
+
+- 仓库规则要求每个任务维护 `reports/current-plan.md`，本文件按该要求创建。
+- 远端 PR #32 已包含 ADR-F50～F53 和大量测试稳定性修复，但合入前仍需独立审查和最终 head 门禁。
+- Windows 中文环境的规格校验失败是真实兼容性缺陷，已作为 ADR-F54 修复：`verify_freeze.py` 与参考测试显式 UTF-8。
+- 系统审计 `repro/` 只存在于草稿 PR #13 分支；已取回作为回归套件并接入 CI，避免审计结论只停留在旧文档。
+- 发布动作（push/tag/Release）按仓库规则不自动执行；先完成本地与远端只读验证，最后单独处理。
