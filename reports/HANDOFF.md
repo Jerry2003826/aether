@@ -13,6 +13,7 @@
 - 修复 Windows 中文默认 GBK 导致规格校验失败的问题，所有规格文本显式 UTF-8（ADR-F54）；新增 `windows-pack` CI job。
 - 添加 Apache-2.0 `LICENSE`、`CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，`pyproject.toml` 增加许可证元数据。
 - 系统审计第一轮 `repro/` 回归套件取回仓库并接入 Linux integration CI；新增 `reports/audits/system_round1/CLOSURE.md` 与 `make test-audit`。
+- 增加手动 `f26-live` GitHub Actions 工作流：只读 secret `AETHER_LIVE_MODEL_KEY`，支持 repository variables 配置根地址/别名，上传 F26 证据 artifact；不会自动运行。
 - 更新 `STATUS.json`、README 和当前计划，明确 `live_ready` 仍为 pending。
 
 ### 实际命令与结果
@@ -36,9 +37,9 @@ python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --re
 
 CI：
 
-- run `46458483630`（`a393fb2`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
+- run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 仍在运行。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
-- `47ad5c0` 已推送，最新 CI 结果待记录。
+- run `46460662550`（`47ad5c0`）、`46460886905`（`ac6064a`）已触发；最新代码还包含 `c1bcd03` 文档和 `2a240b6` F26 live 工作流，CI 结果待记录。
 
 ### 阻塞与边界
 

@@ -61,8 +61,8 @@ python scripts/run_hermes_compare.py
 - [ ] 重跑系统审计复现套件并闭环 P0/P1/P2。
 - [ ] 在最终 head 运行 F26 与 live task check。
 - [ ] 运行 Hermes 对照实验或记录外部阻塞。
-- [x] 补齐 License、CHANGELOG、SECURITY、CONTRIBUTING。
-- [ ] 补齐发布说明。
+- [x] 补齐 License、CHANGELOG、SECURITY、CONTRIBUTING、发布说明。
+- [x] 增加手动 `f26-live` GitHub Actions 工作流，支持从 secret 读取 Key 并上传证据 artifact。
 - [ ] 干净克隆复现安装与启动。
 - [ ] 更新 STATUS/HANDOFF，准备 v1.4.0 tag 与 Release。
 
