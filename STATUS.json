@@ -2,7 +2,7 @@
   "spec_version": "1.4",
   "as_of": "2026-12-01",
   "artifact_type": "release_candidate_validation",
-  "current_task": "release-v1.4.0: PR #32 review, audit regression closure, Windows UTF-8 pack fix, license/release docs, final Linux CI and live evidence review",
+  "current_task": "release-v1.4.0: PR #32 review, audit regression closure, Windows UTF-8 pack fix, license/release docs, final Linux CI and live evidence review (latest e695751)",
   "product_implementation": "done",
   "readiness": {
     "kernel_engineering": "passed",
@@ -14,7 +14,7 @@
   "not_run": [
     "comparative_evidence"
   ],
-  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup. Latest commit 2a240b6 includes the independent review fixes, release docs and a manual f26-live workflow. CI run 46458483630/a393fb2 has windows-pack and pack-and-unit success with integration still running; later runs are pending. Local Windows pack/reference, web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
+  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup. Latest commit e695751 includes the independent review fixes, exact-byte acceptance bundle handling, release docs and a manual f26-live workflow. CI run 46458483630/a393fb2 has windows-pack and pack-and-unit success with integration still running; later runs are pending. Local Windows pack/reference (77 tests), web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
   "last_executed_commands": [
     "python -m uv python install 3.13",
     "python -m uv sync --locked --no-build --python 3.13",
@@ -28,7 +28,7 @@
     "gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner",
     "python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services"
   ],
-  "last_test_result": "Release validation on 2026-12-01, Windows host, candidates a393fb2..47ad5c0. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 76 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Targeted startup_budget tests 9 passed and blocking-readline tests 3 passed on Windows. Clean-clone pack/reference/web subset passed at d342237. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI. windows-pack passed on a393fb2 and d342237; Linux jobs were still running at the last status update. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
+  "last_test_result": "Release validation on 2026-12-01, Windows host, candidates a393fb2..e695751. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 77 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Targeted startup_budget tests 9 passed and blocking-readline tests 3 passed on Windows. Clean-clone pack/reference/web subset passed at d342237. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI. windows-pack and pack-and-unit passed on a393fb2; integration was still running at the last status update. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
   "pack_validation": {
     "result": "passed",
     "scope": "reference_and_specification_only",

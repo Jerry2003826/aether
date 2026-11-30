@@ -73,7 +73,7 @@ python scripts/run_hermes_compare.py
 - 安装 uv 0.13.10，创建项目 `.venv`，Python 3.13.18。
 - `uv sync --locked --no-build`：成功，172 个包。
 - `make check-pack` 等价命令：首次因 Windows GBK 默认编码失败；修复为显式 UTF-8 后通过（28 任务、26 核心、50 API 操作）。
-- `make test-reference` 等价命令：76 项全部通过。
+- `make test-reference` 等价命令：77 项全部通过（新增 bundle 精确字节回归）。
 - `pnpm install --frozen-lockfile` 与 `pnpm typecheck`：通过。
 - Gitleaks 8.30.1（Windows x64，sha256 已核对）：`no leaks found`。
 - Windows 原生单元测试收集失败：86 个 collection error，根因是项目依赖 Linux 的 `fcntl`、`O_DIRECTORY`、Unix socket；不是产品断言失败。

@@ -1,6 +1,6 @@
 # 交接
 
-## 当前交接（分支 `release/v1.4.0`，代码 `5b69126`，2026-12-01）
+## 当前交接（分支 `release/v1.4.0`，代码 `e695751`，2026-12-01）
 
 目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，没有合并或打 tag。
 
@@ -31,7 +31,7 @@ gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner
 python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services
 ```
 
-结果：规格检查通过（28 任务、26 核心、50 API 操作）；参考测试 76 项通过；web typecheck 和生产构建通过；Gitleaks 无泄漏。`doctor --require-services` 正确报告 PostgreSQL/Temporal/Docker 未配置并退出 1。Windows 原生全量单元测试收集失败于 `fcntl`/`O_DIRECTORY`/Unix socket，属于平台边界，不记为产品失败。
+结果：规格检查通过（28 任务、26 核心、50 API 操作）；参考测试 77 项通过（新增 bundle 精确字节回归）；web typecheck 和生产构建通过；Gitleaks 无泄漏。`doctor --require-services` 正确报告 PostgreSQL/Temporal/Docker 未配置并退出 1。Windows 原生全量单元测试收集失败于 `fcntl`/`O_DIRECTORY`/Unix socket，属于平台边界，不记为产品失败。
 
 干净克隆复现：临时目录克隆 `release/v1.4.0@d342237`，`uv sync`、`verify_freeze`、76 项参考测试、`pnpm install`、`pnpm typecheck` 全部通过。
 
@@ -39,7 +39,7 @@ CI：
 
 - run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 仍在运行。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
-- run `46460662550`（`47ad5c0`）至 `46461615343`（`d37f909`）已触发；最新 `5b69126` 还修复了验收 bundle 自触发白名单的问题，CI 结果待记录。
+- run `46460662550`（`47ad5c0`）至 `46461615343`（`d37f909`）已触发；`5b69126` 修复验收 bundle 自触发白名单，`e695751` 进一步按精确 UTF-8 字节写 JUnit，最新 CI 结果待记录。
 
 ### 阻塞与边界
 
