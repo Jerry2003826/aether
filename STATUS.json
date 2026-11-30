@@ -14,7 +14,7 @@
   "not_run": [
     "comparative_evidence"
   ],
-  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup. CI run 46458483630 is validating a393fb2; windows-pack passed, Linux unit/integration are still running. Local Windows pack/reference, web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
+  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup. Latest commit 47ad5c0 fixes the independent review blocker (F26 live-only encoder and ignored runtime config rejection) and non-blocking risks. CI runs 46458483630/a393fb2 and 46459303590/d342237 had windows-pack success with Linux jobs still running at last check; latest 47ad5c0 CI is pending. Local Windows pack/reference, web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
   "last_executed_commands": [
     "python -m uv python install 3.13",
     "python -m uv sync --locked --no-build --python 3.13",
@@ -23,10 +23,12 @@
     "corepack pnpm install --frozen-lockfile",
     "corepack pnpm typecheck",
     "corepack pnpm build",
+    ".venv\\Scripts\\python.exe -m pytest -q tests/unit/test_r11c_startup_budget.py",
+    ".venv\\Scripts\\python.exe -m pytest -q tests/unit/test_r11e_blocking_readline.py",
     "gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner",
     "python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services"
   ],
-  "last_test_result": "Release validation on 2026-12-01, Windows host, candidate a393fb2. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 76 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI run 46458483630. windows-pack CI passed; Linux jobs were still running at the last status update. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
+  "last_test_result": "Release validation on 2026-12-01, Windows host, candidates a393fb2..47ad5c0. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 76 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Targeted startup_budget tests 9 passed and blocking-readline tests 3 passed on Windows. Clean-clone pack/reference/web subset passed at d342237. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI. windows-pack passed on a393fb2 and d342237; Linux jobs were still running at the last status update. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
   "pack_validation": {
     "result": "passed",
     "scope": "reference_and_specification_only",

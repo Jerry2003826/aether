@@ -1,6 +1,60 @@
 # 交接
 
-## 当前交接（分支 `cloud/r11-flake`，代码 `0ce129d`，2026-10-22）
+## 当前交接（分支 `release/v1.4.0`，代码 `47ad5c0`，2026-12-01）
+
+目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，没有合并或打 tag。
+
+### 已完成
+
+- 审查 PR #32 的 74 个变更文件、3385 insertions/227 deletions；sys01 原子性未发现阻塞问题。
+- 修复独立审查的阻塞项：F26 只调用现场 BGE 编码器，不再读取 `config/retrieval/measured.json`；`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
+- 修复镜像准备静默构建超过 75 秒被误判停滞的问题；镜像准备仍受自己的 timeout 约束（ADR-F56）。
+- 放宽 blocking readline 测试的时序容差；集成测试清理 bootstrap secret；UUID 的 `urn:uuid:` 形式先规范化再查询；`make acceptance-report` 改为加载可选 `reports/acceptance-binding.json`。
+- 修复 Windows 中文默认 GBK 导致规格校验失败的问题，所有规格文本显式 UTF-8（ADR-F54）；新增 `windows-pack` CI job。
+- 添加 Apache-2.0 `LICENSE`、`CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，`pyproject.toml` 增加许可证元数据。
+- 系统审计第一轮 `repro/` 回归套件取回仓库并接入 Linux integration CI；新增 `reports/audits/system_round1/CLOSURE.md` 与 `make test-audit`。
+- 更新 `STATUS.json`、README 和当前计划，明确 `live_ready` 仍为 pending。
+
+### 实际命令与结果
+
+Windows 主机、Python 3.13.18、uv 0.13.10、Node 24.12.0、pnpm 10.18.2：
+
+```text
+python -m uv sync --locked --no-build --python 3.13
+python -m uv run --locked --no-build --python 3.13 python scripts/verify_freeze.py
+python -m uv run --locked --no-build --python 3.13 python -m unittest discover -s tests -p 'test_*.py' -v
+corepack pnpm install --frozen-lockfile
+corepack pnpm typecheck
+corepack pnpm build
+gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner
+python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services
+```
+
+结果：规格检查通过（28 任务、26 核心、50 API 操作）；参考测试 76 项通过；web typecheck 和生产构建通过；Gitleaks 无泄漏。`doctor --require-services` 正确报告 PostgreSQL/Temporal/Docker 未配置并退出 1。Windows 原生全量单元测试收集失败于 `fcntl`/`O_DIRECTORY`/Unix socket，属于平台边界，不记为产品失败。
+
+干净克隆复现：临时目录克隆 `release/v1.4.0@d342237`，`uv sync`、`verify_freeze`、76 项参考测试、`pnpm install`、`pnpm typecheck` 全部通过。
+
+CI：
+
+- run `46458483630`（`a393fb2`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
+- run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
+- `47ad5c0` 已推送，最新 CI 结果待记录。
+
+### 阻塞与边界
+
+- Windows 10 的 WSL 与 VirtualMachinePlatform 均为 Disabled，Docker Desktop 未安装；本机不能跑 Linux 集成、审计 repro、F26 或 Hermes live。
+- `AETHER_LIVE_MODEL_KEY/BASE/ALIAS` 均未设置。尝试在 Windows 运行 F26 脚本在导入 `fcntl` 时失败，未生成 blocked 结果、未调用模型。
+- `live_ready` 保持 pending，`comparative_evidence` 保持 not_run；不得把旧 HEAD 的 F26 结果当作当前提交证据。
+- 没有自动合并 PR、push main、打 tag 或发布 Release。
+
+### 下一步
+
+1. 等 `47ad5c0` 的 Linux CI 完成，修复 unit/integration/audit repro 失败。
+2. 在 Linux + Docker + 模型 Key 环境重跑 F26、live task check 和 Hermes 对照。
+3. 记录最终 JUnit/binding，运行 `make acceptance-report`，更新 `STATUS.json` 与本交接。
+4. 再决定是否合并 release 分支、关闭 PR #13、创建 v1.4.0 tag/Release。
+
+## 上一交接（分支 `cloud/r11-flake`，代码 `0ce129d`，2026-10-22）
 
 对照 `origin/main` 的 `8e90c91`。`origin/fix/r11-gpt-review` 的 `f7c3cd6` 是本分支的祖先。本文件只记交接，不改产品行为。`STATUS.json` 与 `tasks/backlog.yaml` 未改。`readiness.live_ready` 仍是 pending。下面各节是更早的交接，保留原样。
 
