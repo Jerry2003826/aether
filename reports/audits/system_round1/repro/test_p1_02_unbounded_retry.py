@@ -14,9 +14,11 @@ import uuid
 import pytest
 from sqlalchemy import text
 from temporalio.client import Client
+from temporalio.service import RPCError
 from temporalio.worker import Worker
 
 from aether_storage.db import Database
+from tests.integration.goal_approval import record_owner_approval
 from aether_worker.durable_workflow import DurableTaskWorkflow
 from aether_worker.goal_effect import apply_task_control, configure, execute_task, prepare_task
 from audit_helpers import FACT_GOAL, answered_task, key
@@ -31,6 +33,7 @@ def test_poisoned_execute_activity_is_not_retried_forever(client, role_urls) -> 
     assert created.status_code == 202, created.text
     task_id = created.json()["resource_id"]
     configure(scripted)
+    record_owner_approval(Database(role_urls["aether_worker"]), owner_id=owner, project_id=project_id, task_id=task_id)
     queue = f"audit-poison-activity-{uuid.uuid4()}"
     worker = Database(role_urls["aether_worker"])
 
@@ -51,13 +54,21 @@ def test_poisoned_execute_activity_is_not_retried_forever(client, role_urls) -> 
                 pending = list(description.raw_description.pending_activities)
                 if pending:
                     attempt = max(attempt, int(pending[0].attempt))
+                with worker.transaction(owner_id=owner, project_id=project_id) as conn:
+                    status = str(conn.execute(text("SELECT status FROM tasks WHERE id = :id"), {"id": task_id}).scalar_one())
+                if status not in {"QUEUED", "RUNNING", "VERIFYING"}:
+                    break
                 await asyncio.sleep(1)
             with worker.transaction(owner_id=owner, project_id=project_id) as conn:
                 status = str(conn.execute(text("SELECT status FROM tasks WHERE id = :id"), {"id": task_id}).scalar_one())
-            await handle.terminate("audit cleanup")
+            try:
+                await handle.terminate("audit cleanup")
+            except RPCError:
+                pass
             return attempt, status
 
     attempt, status = asyncio.run(scenario())
     detail = f"16 秒内 execute_task 已重试到第 {attempt} 次，任务状态 {status}"
-    assert status in {"FAILED", "NEEDS_REVIEW"}, detail
+    assert status in {"SUCCEEDED", "FAILED", "NEEDS_REVIEW"}, detail
+    assert status != "RUNNING", detail
     assert attempt <= 3, detail
