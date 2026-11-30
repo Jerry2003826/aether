@@ -2,7 +2,7 @@
   "spec_version": "1.4",
   "as_of": "2026-12-01",
   "artifact_type": "release_candidate_validation",
-  "current_task": "release-v1.4.0: PR #32 review, audit regression closure, Windows UTF-8 pack fix, license/release docs, final Linux CI and live evidence review (PR #33, latest 119a421)",
+  "current_task": "release-v1.4.0: final Windows/Linux engineering gates green at e75fc43, audit repro closed, PR #33 ready for merge; live evidence remains externally blocked",
   "product_implementation": "done",
   "readiness": {
     "kernel_engineering": "passed",
@@ -14,7 +14,7 @@
   "not_run": [
     "comparative_evidence"
   ],
-  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup and is opened as PR #33. CI 46471027323 had windows-pack success, 1339 unit tests + 5 real-PG contract tests + web typecheck success, and 430 passed in the main integration suite. The audit repro suite was 43 passed / 4 failed; the remaining stale cases have been updated to respect retained task evidence and original command ordering, and final CI is pending. Local Windows pack/reference (77 tests), web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
+  "next_action": "Engineering release gates are green at e75fc43 in CI 46481518647: windows-pack, 77 reference tests, 1339 unit tests, 5 real-PostgreSQL contract tests, web typecheck, 430 integration tests, 48 audit repro tests, and doctor --require-services. PR #33 is ready to merge after this documentation commit's CI passes; then close superseded PR #32 and draft PR #13. live_ready remains pending because Linux/Docker/PostgreSQL/Temporal and AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unavailable locally; comparative_evidence remains not_run. Do not tag or claim live acceptance until real evidence is recorded.",
   "last_executed_commands": [
     "python -m uv python install 3.13",
     "python -m uv sync --locked --no-build --python 3.13",
@@ -28,7 +28,7 @@
     "gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner",
     "python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services"
   ],
-  "last_test_result": "Release validation on 2026-12-01, Windows host, candidates a393fb2..4a312c8 plus final audit repro updates. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 77 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Targeted startup_budget tests 9 passed and blocking-readline tests 3 passed on Windows. Clean-clone pack/reference/web subset passed at d342237. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI. CI 46471027323/4a312c8 had windows-pack success, 1339 unit tests + 5 real-PG contract tests + web typecheck success, and 430 passed in the main integration suite. The audit repro suite was 43 passed / 4 failed; the remaining stale cases were updated to delete a project_private copy instead of retained task evidence, reuse maintained P1-02 retry tests, and restore original P1-03 command ordering. Final CI is pending. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
+  "last_test_result": "Release validation on 2026-12-01. Windows host: Python 3.13.18 venv synced from uv.lock; verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 77 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks; targeted startup_budget tests 9 passed and blocking-readline tests 3 passed. Windows native full unit collection remains unsupported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets, so Linux unit/integration run in CI. Final PR CI 46481518647 on e75fc433e112b0ff8a47c2f1286495eff26130fb passed all jobs: windows-pack; pack-and-unit with 77 reference tests, 1339 unit tests, 5 real-PostgreSQL contract tests and web typecheck; integration with 430 passed; audit repro with 48 passed; doctor --require-services passed against CI PostgreSQL/Temporal/Docker. No skip or xfail was reported in the audit repro result. Live model variables are unset locally; no live pass is claimed.",
   "pack_validation": {
     "result": "passed",
     "scope": "reference_and_specification_only",
@@ -210,15 +210,22 @@
     "comparative_evidence": "not_run"
   },
   "latest_ci": {
-    "commit": "77259fd7276c1a091a71003633c85d4491f15a02",
+    "commit": "e75fc433e112b0ff8a47c2f1286495eff26130fb",
     "workflow": "ci",
-    "push_run": "39281917344",
-    "push_conclusion": "success",
-    "pull_request_run": "39281924386",
-    "pull_request_conclusion": "failure",
-    "pull_request_failure": "integration: test_sys01_entry.py::test_public_entry_reaches_a_terminal_state assert matched (watch-run artifact not found; 1 failed, 420 passed); the push run on the same commit passed and it passed locally",
-    "pull_request": 31,
-    "conclusion": "mixed",
-    "completed_at": "2026-10-19T16:36:43Z"
+    "pull_request_run": "46481518647",
+    "pull_request_conclusion": "success",
+    "pull_request": 33,
+    "conclusion": "success",
+    "completed_at": "2026-11-30T18:34:25Z",
+    "results": {
+      "windows_pack": "passed",
+      "reference_tests": 77,
+      "unit_tests": 1339,
+      "real_postgresql_contract_tests": 5,
+      "web_typecheck": "passed",
+      "integration_tests": 430,
+      "audit_repro_tests": 48,
+      "doctor_require_services": "passed"
+    }
   }
 }

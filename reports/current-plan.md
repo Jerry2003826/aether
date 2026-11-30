@@ -54,12 +54,13 @@ python scripts/run_hermes_compare.py
 - [x] 读取仓库规则、冻结范围、产品定义、交付状态和交接记录。
 - [x] 确认主分支 CI 为 success，PR #32 为 open 且 CI 为 success。
 - [x] 创建 `release/v1.4.0` 分支，基线为 PR #32 head `d20de3b`；已创建发布 PR #33。
+- [ ] 文档提交 CI 全绿后合并 PR #33，并关闭 PR #32 / PR #13。
 - [x] 完成 PR #32 独立代码审查；发现 1 个阻塞项和 5 个非阻塞风险。
 - [x] 准备 Python 3.13、uv、pnpm 环境。
 - [ ] 准备 Docker/PostgreSQL/Temporal 环境（WSL2 未启用，见阻塞）。
-- [ ] 运行全量工程门禁并修复失败（Linux CI 进行中）。
-- [ ] 重跑系统审计复现套件并闭环 P0/P1/P2（已接入 CI，结果待记录）。
-- [ ] 在最终 head 运行 F26 与 live task check（缺 Linux/Docker/Key，已记录阻塞）。
+- [x] 运行全量工程门禁并修复失败（CI `46481518647` / `e75fc43` 全绿）。
+- [x] 重跑系统审计复现套件并闭环 P0/P1/P2（48 passed，无 skip/xfail）。
+- [ ] 在最终 head 运行 F26 与 live task check（缺 Linux/Docker/Key，已记录外部阻塞）。
 - [x] 运行 Hermes 对照实验或记录外部阻塞（缺 Linux/Docker/Key，保持 not_run）。
 - [x] 补齐 License、CHANGELOG、SECURITY、CONTRIBUTING、发布说明。
 - [x] 增加手动 `f26-live` GitHub Actions 工作流，支持从 secret 读取 Key 并上传证据 artifact。
@@ -82,7 +83,8 @@ python scripts/run_hermes_compare.py
 - 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
 - 提交 `a393fb2` 触发 CI run `46458483630`：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归；提交 `d342237` 更新交付状态与审计测试入口。
-- 发布 PR #33 已创建。CI run `46471027323`（`4a312c8`）：`windows-pack` 通过；`pack-and-unit` 为 1339 项单元测试、5 项真实 PG 契约测试和 web typecheck 全部通过；主 integration 430 项通过。审计 repro 为 43 passed / 4 failed，剩余失败是旧用例仍尝试删除已成功任务答案、以及 P1-03 多插了审批命令；已改为删除同字节的 project_private 副本、复用维护中的 P1-02 重试测试，并恢复 P1-03 原始命令顺序，待最终 CI 复跑。
+- 发布 PR #33 已创建。最终 CI run `46481518647`（`e75fc433e112b0ff8a47c2f1286495eff26130fb`）三个 job 全绿：`windows-pack` 通过；`pack-and-unit` 包含 77 项参考测试、1339 项单元测试、5 项真实 PG 契约测试和 web typecheck；`integration` 包含主集成 430 passed、审计 repro 48 passed，`doctor --require-services` 通过。审计 repro 无 skip/xfail。
+- 审计旧用例已按现行合同闭环：P1-01 删除同字节 `project_private` 副本而不删已成功任务答案；P1-02 复用维护中的重试测试；P1-03 恢复原始命令顺序，并在重试前推进投递租约、为 Temporal 代理转发 `describe()`。
 - `pnpm build` 生产构建通过。
 - 独立审查阻塞项已修：F26 改为只调用现场 BGE 编码器，`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
 - 非阻塞风险已修：镜像准备阶段不再套用角色停滞阈值（ADR-F56）；放宽 blocking readline 测试的 50ms 时序容差；集成测试清理 bootstrap secret；UUID 形式先规范化再查询；`make acceptance-report` 改为从白名单内的 `reports/f26_acceptance_result_bundle.json` 读取 JUnit/binding，临时 JUnit 放仓库外，避免报告输入自己触发证据白名单。
@@ -102,4 +104,4 @@ python scripts/run_hermes_compare.py
 - 远端 PR #32 已包含 ADR-F50～F53 和大量测试稳定性修复，但合入前仍需独立审查和最终 head 门禁。
 - Windows 中文环境的规格校验失败是真实兼容性缺陷，已作为 ADR-F54 修复：`verify_freeze.py` 与参考测试显式 UTF-8。
 - 系统审计 `repro/` 只存在于草稿 PR #13 分支；已取回作为回归套件并接入 CI，避免审计结论只停留在旧文档。
-- 发布动作（push/tag/Release）按仓库规则不自动执行；先完成本地与远端只读验证，最后单独处理。
+- 合并 PR #33 与关闭旧 PR 按用户明确授权执行；tag/Release 仍需真实 live 证据与单独决定，当前不执行。

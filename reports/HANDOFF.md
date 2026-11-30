@@ -1,8 +1,8 @@
 # 交接
 
-## 当前交接（分支 `release/v1.4.0`，代码 `72580bb`，2026-12-01）
+## 当前交接（分支 `release/v1.4.0`，验证代码 `e75fc43`，2026-12-01）
 
-目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，已创建发布 PR #33，没有合并或打 tag。
+目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，发布 PR #33 的最终工程门禁已全绿，尚未合并或打 tag。本次文档提交只记录 CI 与审计闭环结果。
 
 ### 已完成
 
@@ -40,7 +40,7 @@ CI：
 - run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
 - `5b69126` 修复验收 bundle 自触发白名单，`e695751` 进一步按精确 UTF-8 字节写 JUnit；独立复审确认无剩余阻塞。
-- CI `46471027323`（`4a312c8`）：`windows-pack` 通过；`pack-and-unit` 为 1339 项单元测试、5 项真实 PG 契约测试和 web typecheck 全部通过；主 integration 430 项通过。审计 repro 为 43 passed / 4 failed，剩余失败是旧用例仍尝试删除已成功任务答案、以及 P1-03 多插了审批命令；已改为删除同字节的 project_private 副本、复用维护中的 P1-02 重试测试，并恢复 P1-03 原始命令顺序，待最终 CI 复跑。
+- CI `46481518647`（`e75fc433e112b0ff8a47c2f1286495eff26130fb`）：`windows-pack`、`pack-and-unit`、`integration` 三个 job 全部通过。`pack-and-unit` 包含 77 项参考测试、1339 项单元测试、5 项真实 PostgreSQL 契约测试和 web typecheck；`integration` 包含主集成 430 passed、审计 repro 48 passed，以及 `doctor --require-services` 通过。审计 repro 无 skip/xfail；剩余 P1-03 旧用例已补齐投递租约推进和 Temporal 工作流代理的 `describe()` 转发。
 
 ### 阻塞与边界
 
@@ -51,10 +51,10 @@ CI：
 
 ### 下一步
 
-1. 等 `47ad5c0` 的 Linux CI 完成，修复 unit/integration/audit repro 失败。
-2. 在 Linux + Docker + 模型 Key 环境重跑 F26、live task check 和 Hermes 对照。
+1. 等本次文档提交的 CI 通过后合并 PR #33，并关闭已被替代的 PR #32 与 draft PR #13。
+2. 在 Linux + Docker + 模型 Key 环境重跑 F26、live task check 和 Hermes 对照；`live_ready` 保持 pending，`comparative_evidence` 保持 not_run。
 3. 记录最终 JUnit/binding，运行 `make acceptance-report`，更新 `STATUS.json` 与本交接。
-4. 再决定是否合并 release 分支、关闭 PR #13、创建 v1.4.0 tag/Release。
+4. 真实 live 证据齐备后再决定是否创建 v1.4.0 tag/Release；当前没有执行 tag 或 Release。
 
 ## 上一交接（分支 `cloud/r11-flake`，代码 `0ce129d`，2026-10-22）
 

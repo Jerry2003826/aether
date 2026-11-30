@@ -35,15 +35,15 @@
 uv run --locked --no-build pytest -q reports/audits/system_round1/repro
 ```
 
-原始失败输出仍保留在 `repro/output/`，用于证明基线确实失败；它们不是当前通过记录。2026-12-01 的 release CI 中，主集成套件 430 项通过；审计 repro 先达到 43 passed / 4 failed。剩余旧用例已适配现行保留证据规则（删除同字节的 project_private 副本，不删除已成功任务答案）、P1-02 复用维护中的重试测试、P1-03 恢复原始命令顺序，等待最终 CI 复跑。
+原始失败输出仍保留在 `repro/output/`，用于证明基线确实失败；它们不是当前通过记录。2026-12-01 的最终 release CI `46481518647`（提交 `e75fc433e112b0ff8a47c2f1286495eff26130fb`）中，主集成套件 430 passed，审计 repro 48 passed、1 warning，无 skip/xfail。剩余旧用例已适配现行保留证据规则（删除同字节的 project_private 副本，不删除已成功任务答案）、P1-02 复用维护中的重试测试、P1-03 恢复原始命令顺序，并在重试前推进投递租约、为 Temporal 代理转发 `describe()`。
 
 ## 最终判定
 
-发布候选提交的 CI 必须同时满足：
+发布候选提交 `e75fc433e112b0ff8a47c2f1286495eff26130fb` 的 CI `46481518647` 已同时满足：
 
-- `tests/integration` 全绿；
-- `reports/audits/system_round1/repro` 全绿；
+- `tests/integration`：430 passed；
+- `reports/audits/system_round1/repro`：48 passed，1 warning，无 skip/xfail；
 - 无新增 skip、xfail 或放宽断言；
-- `reports/HANDOFF.md` 记录最终提交、命令、结果和剩余风险。
+- `reports/HANDOFF.md` 已记录最终提交、命令、结果和剩余风险。
 
-在上述结果记录前，本文件不把审计项写成“已通过”。
+据此，第一轮 20 个根因的工程回归闭环记录为通过。`live_ready` 与比较研究证据不属于本工程闭环，仍分别保持 pending 和 not_run。
