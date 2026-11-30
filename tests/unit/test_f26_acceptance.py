@@ -484,6 +484,7 @@ def test_hybrid_uses_live_encoder_and_never_reads_measured_vectors(monkeypatch) 
         raise AssertionError("F26 must not read measured vector overrides")
 
     monkeypatch.setattr("aether_worker.retrieval._measured", forbidden)
+    monkeypatch.setattr("aether_worker.f26_acceptance.DIMENSION", 2)
     monkeypatch.setattr("aether_worker.f26_acceptance.encode_texts_live", _encode)
     result = _hybrid(_read_sources(), None)
     assert result["status"] == "pass"
