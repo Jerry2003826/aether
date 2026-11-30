@@ -36,6 +36,7 @@ make check-pack
 make test-reference
 make test-unit
 make test-integration
+make test-audit
 make test-security
 make acceptance-report
 cd apps/web && pnpm typecheck

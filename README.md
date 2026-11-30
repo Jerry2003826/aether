@@ -4,7 +4,7 @@ AETHER 是本地/私有部署、面向一个所有者的可持续工作 Agent �
 
 V1 的初始发布是单账户、多项目。研究资料、搜索索引、偏好和执行记录由本机控制。它以技术资料研究为主要知识场景，并可在隔离环境执行代码任务。是否优于 Hermes 留给对照实验。完整定义见 [`docs/00_FREEZE.md`](docs/00_FREEZE.md)、[`docs/01_product.md`](docs/01_product.md) 和阅读版 [`MASTER_SPEC.md`](MASTER_SPEC.md)。
 
-当前交付矩阵以 [`STATUS.json`](STATUS.json) 为准（`as_of` 2026-10-15，`main` 合并提交 `8eade30`）。
+当前交付矩阵以 [`STATUS.json`](STATUS.json) 为准（`as_of` 2026-12-01，发布分支 `release/v1.4.0`）。
 
 ## 架构
 

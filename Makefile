@@ -1,4 +1,4 @@
-.PHONY: check-pack test-reference doctor test-unit test-integration test-security acceptance-report demo-live backup restore
+.PHONY: check-pack test-reference doctor test-unit test-integration test-audit test-security acceptance-report demo-live backup restore
 
 UV ?= uv
 
@@ -16,6 +16,9 @@ test-unit:
 
 test-integration:
 	AETHER_REQUIRE_SERVICES=1 $(UV) run pytest -q tests/integration
+
+test-audit:
+	AETHER_REQUIRE_SERVICES=1 $(UV) run pytest -q reports/audits/system_round1/repro
 
 test-security:
 	AETHER_REQUIRE_SERVICES=1 $(UV) run pytest -q tests/unit/test_attack_carriers.py tests/integration/test_security_regression.py

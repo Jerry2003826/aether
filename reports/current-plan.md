@@ -78,8 +78,10 @@ python scripts/run_hermes_compare.py
 - Gitleaks 8.30.1（Windows x64，sha256 已核对）：`no leaks found`。
 - Windows 原生单元测试收集失败：86 个 collection error，根因是项目依赖 Linux 的 `fcntl`、`O_DIRECTORY`、Unix socket；不是产品断言失败。
 - 添加 Apache-2.0 `LICENSE`，`pyproject.toml` 增加许可证元数据，`uv lock --check` 通过。
-- 新增 `CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`，README 增加社区/发布链接和 Windows 测试说明。
-- 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；后续根据 CI 结果修正过时断言。
+- 新增 `CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，README 增加社区/发布链接和 Windows 测试说明。
+- 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
+- 提交 `a393fb2` 已推送，触发 CI run `46458483630`；新增 `windows-pack` job 已通过，Linux unit/integration 仍在运行。
+- 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归。
 
 ## 阻塞
 

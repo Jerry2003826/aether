@@ -1,8 +1,8 @@
 {
   "spec_version": "1.4",
-  "as_of": "2026-10-20",
-  "artifact_type": "core_done_live_pending",
-  "current_task": "p1-codex10 follow-up on 77259fd: restored cannot-grow admission test, per-call hold never below the priced hold, coding_call rows carry the parent pricing_version, ADR-F49 upgrade drain note",
+  "as_of": "2026-12-01",
+  "artifact_type": "release_candidate_validation",
+  "current_task": "release-v1.4.0: PR #32 review, audit regression closure, Windows UTF-8 pack fix, license/release docs, final Linux CI and live evidence review",
   "product_implementation": "done",
   "readiness": {
     "kernel_engineering": "passed",
@@ -14,14 +14,19 @@
   "not_run": [
     "comparative_evidence"
   ],
-  "next_action": "readiness.live_ready stays pending. f27.live_ready stays false. f27.codegraph_enabled is true. Rebased onto origin/main ab1ebef. Ingest parsing stays ADR-F41. The threat browser stays ADR-F43. R8-B stays ADR-F42. Coding calls append a configurable per-call reservation up to the task budget, settle measured overruns, and fail a job whose agent did not finish. CI for this reservation fix is not recorded yet. Do not merge.",
+  "next_action": "Release branch release/v1.4.0 is based on PR #32 head d20de3b plus release cleanup. CI run 46458483630 is validating a393fb2; windows-pack passed, Linux unit/integration are still running. Local Windows pack/reference, web typecheck/build and Gitleaks passed. Full Linux tests require WSL2/Linux CI; Docker/PostgreSQL/Temporal are not installed locally. AETHER_LIVE_MODEL_KEY/BASE/ALIAS are unset, so F26 and Hermes live evidence remain blocked and live_ready stays pending. Do not tag or publish until final CI and evidence are recorded.",
   "last_executed_commands": [
-    "python3 scripts/rebuild_spec.py",
-    "uv run --locked --no-build python scripts/verify_freeze.py",
-    "uv run --locked --no-build python -m unittest discover -s tests -p 'test_*.py'",
-    "uv run --locked --no-build pytest -q tests/unit"
+    "python -m uv python install 3.13",
+    "python -m uv sync --locked --no-build --python 3.13",
+    "python -m uv run --locked --no-build --python 3.13 python scripts/verify_freeze.py",
+    "python -m uv run --locked --no-build --python 3.13 python -m unittest discover -s tests -p 'test_*.py' -v",
+    "corepack pnpm install --frozen-lockfile",
+    "corepack pnpm typecheck",
+    "corepack pnpm build",
+    "gitleaks 8.30.1 detect --source . --config .gitleaks.toml --redact --no-banner",
+    "python -m uv run --locked --no-build --python 3.13 python scripts/doctor.py --require-services"
   ],
-  "last_test_result": "Local on 2026-10-20 for p1-codex10 follow-up code head 61b9dff (docs head on top; based on the pushed 77259fd, new commits only), run with env -u AETHER_LIVE_MODEL_KEY. unit 1226 passed on the head; per commit: 6b23a07 1217 passed (restored cannot-grow admission test passes as-is), the red commit aa20608 fails only its 2 new hold tests, 465a7b5 1219 passed, the red commit f25726f fails only its 7 new coding_call pricing_version tests, 61b9dff 1226 passed. Integration on a temporary Postgres and Temporal: 422 ran, 419 passed, 3 failed, 0 skipped; the failures are environment-only: two Hermes probes (hermes_cli_missing, no .hermes venv) and the Tor fixture timeout. test_round4_slow_call_does_not_block_another_temporal_task passed. verify_freeze passed. ruff: no new findings against 77259fd. gitleaks 8.30.1 with .gitleaks.toml and .gitleaksignore: 0 in the tree and 0 in full history. Live key grep 0. live_ready stays pending.",
+  "last_test_result": "Release validation on 2026-12-01, Windows host, candidate a393fb2. Python 3.13.18 venv synced from uv.lock. verify_freeze passed (28 tasks, 26 core, 50 API operations); reference suite 76 passed; pnpm typecheck and production build passed; Gitleaks 8.30.1 found no leaks. Windows native full unit collection is not supported because product modules require Linux fcntl/O_DIRECTORY/Unix sockets; Linux unit/integration are delegated to CI run 46458483630. windows-pack CI passed; Linux jobs were still running at the last status update. doctor --require-services correctly reports PostgreSQL/Temporal/Docker unconfigured and exits 1. Live model variables are unset; no live pass is claimed.",
   "pack_validation": {
     "result": "passed",
     "scope": "reference_and_specification_only",
