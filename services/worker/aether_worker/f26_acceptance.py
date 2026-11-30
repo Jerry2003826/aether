@@ -46,9 +46,8 @@ from aether_worker.retrieval import (
     RetrievalError,
     _index_bm25,
     _lexical_ids,
-    _measured,
     _sha,
-    encode_texts,
+    encode_texts_live,
     rrf,
 )
 from aether_worker.sandbox_image import SANDBOX_IMAGE
@@ -234,24 +233,15 @@ def _read_sources() -> list[dict[str, Any]]:
     return rows
 
 
-def _encoder_mode(texts: list[str]) -> str:
-    known = _measured()["vectors"]
-    if any(_sha(text) not in known for text in texts):
-        return "live"
-    return "fixture"
-
-
 def _public_source(item: dict[str, Any]) -> dict[str, Any]:
     return {key: item[key] for key in ("source_id", "path", "version", "content_sha256", "start_offset", "end_offset")}
 
 
 def _hybrid(sources: list[dict[str, Any]], encode: Callable[[list[str]], list[list[float]]] | None) -> dict[str, Any]:
     texts = [item["text"] for item in sources]
-    mode = "injected" if encode is not None else _encoder_mode([QUERY, *texts])
-    if mode == "fixture":
-        return {"status": NOT_RUN, "reason": "fixture_vectors_not_live", "encoder": "fixture", "sources": [_public_source(item) for item in sources]}
+    mode = "injected" if encode is not None else "live"
     try:
-        vectors = (encode or encode_texts)([QUERY, *texts])
+        vectors = (encode or encode_texts_live)([QUERY, *texts])
     except RetrievalError as exc:
         return {"status": NOT_RUN, "reason": str(exc), "encoder": mode, "sources": [_public_source(item) for item in sources]}
     if len(vectors) != len(texts) + 1 or any(len(vector) != len(vectors[0]) for vector in vectors):

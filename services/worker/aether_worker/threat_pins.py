@@ -10,7 +10,7 @@ PLAYWRIGHT_IMAGE = "mcr.microsoft.com/playwright@sha256:06a9939e57531807f8d5fd76
 # Manifest-list digest for debian:trixie-slim, read 2026-10-16.
 DEBIAN_IMAGE = "debian@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f"
 TOR_DISTRIBUTION = "trixie"
-TOR_VERSION = "0.4.9.14-1~d13.trixie+1"
+TOR_VERSION = "0.4.9.17-1~d13.trixie+1"
 # deb.torproject.org archive signing key, read from the published asc on 2026-10-16.
 TOR_KEY_FINGERPRINT = "A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89"
 TOR_ALIAS = "aether-tor"

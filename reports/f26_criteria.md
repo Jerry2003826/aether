@@ -19,6 +19,7 @@ head `4f1ca09` 的重跑结果已原样保存，退出码 0。Docker 在场，ke
 - 仓库根目录的控制面锁：下面的 `uv run --locked --no-build` 会用它。不要另装一份 pip 包。
 - OpenHands 不需要单独的容器镜像。在 `environments/openhands` 里执行 `uv sync --frozen`，装上钉住的 `openhands-sdk`、`openhands-tools`、`openhands-workspace`、`openhands-agent-server`，版本都是 1.54.0。
 - 在 `environments/ml` 里执行 `uv sync --frozen`。编码器是这里的 `FlagEmbedding`。第一次会下载 `BAAI/bge-m3`，revision `5617a9f61b028005a4858fdac845db406aefb181`。
+- F26 只接受现场 BGE 编码结果；`config/retrieval/measured.json` 等被忽略的运行时配置输入不得用于验收，存在时 `live_ready` 保持 pending（ADR-F55）。
 - `docker pull python:3.12-alpine`。独立测试和网络隔离都用这个镜像。
 
 ```sh
@@ -32,7 +33,9 @@ export AETHER_LIVE_MODEL_KEY=...
 uv run --locked --no-build python scripts/run_f26_acceptance.py --out reports/f26_acceptance_result.json
 ```
 
-`--out` 只接受相对路径 `reports/f26_acceptance_result.json`。退出码：`probed` 是 0，`failed` 是 1，`blocked` 是 2，`incomplete` 是 3。
+`--out` 只接受相对路径 `reports/f26_acceptance_result.json`，或当前 HEAD 前缀命名的证据文件 `reports/f26_acceptance_result_<HEAD 前缀>.json`（ADR-F50）。退出码：`probed` 是 0，`failed` 是 1，`blocked` 是 2，`incomplete` 是 3。
+
+没有本机 Linux/Docker 时，可在仓库 Actions 手动运行 `f26-live`。它只读 GitHub secret `AETHER_LIVE_MODEL_KEY`，模型根地址和别名取 repository variables `AETHER_LIVE_MODEL_BASE` / `AETHER_LIVE_MODEL_ALIAS`（缺省为 DeepSeek），并把证据 JSON 作为 artifact 上传。该工作流不会自动运行，也不接受命令行传入密钥。
 
 硬上限是 8 次 chat completion、累计 20000 token。编码和协议调用单次输出最多 512 token。研究报告单次输出最多 2048 token（ADR-F28）：512 会在写完两条 sha256 引用之前被截断。20000 token 即使按每百万 token 10 美元计也是 0.20 美元，低于 1 美元。8 次研究上限也是 16384 token，仍低于累计上限。供应商没有返回费用时 `cost_status` 是 `unknown`，不估一个账单。到顶就停，不能记成通过。key 只留在监督者机器上，不进虚拟机，不进 GitHub secrets，不进日志，也不进 OpenHands 进程。job 只拿本机网关的 token。
 

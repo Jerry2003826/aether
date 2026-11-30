@@ -4,7 +4,7 @@ AETHER 是本地/私有部署、面向一个所有者的可持续工作 Agent �
 
 V1 的初始发布是单账户、多项目。研究资料、搜索索引、偏好和执行记录由本机控制。它以技术资料研究为主要知识场景，并可在隔离环境执行代码任务。是否优于 Hermes 留给对照实验。完整定义见 [`docs/00_FREEZE.md`](docs/00_FREEZE.md)、[`docs/01_product.md`](docs/01_product.md) 和阅读版 [`MASTER_SPEC.md`](MASTER_SPEC.md)。
 
-当前交付矩阵以 [`STATUS.json`](STATUS.json) 为准（`as_of` 2026-10-15，`main` 合并提交 `8eade30`）。
+当前交付矩阵以 [`STATUS.json`](STATUS.json) 为准（`as_of` 2026-12-01，发布分支 `release/v1.4.0`）。
 
 ## 架构
 
@@ -60,6 +60,8 @@ V1 只建立一个所有者。数据库约束 `one_owner_v1` 使第二次创建�
 ## 安装与运行
 
 控制面是 Python 3.13，前端是 Node 24，依赖服务是 PostgreSQL 17（pgvector）和 Temporal。版本与镜像摘要在 `uv.lock`、`apps/web/pnpm-lock.yaml` 和 [`infra/compose.yaml`](infra/compose.yaml)。
+
+完整单元/集成测试依赖 Linux 语义（`fcntl`、`O_DIRECTORY`、Unix socket 和 Linux 容器）。Windows 上请使用 WSL2 或 Linux CI；Windows 原生 Python 可运行规格检查、参考测试和前端 typecheck 等子集。
 
 ```sh
 uv sync --locked --no-build
@@ -208,7 +210,7 @@ export AETHER_LIVE_MODEL_KEY='只放在本机环境里'
 uv run --locked --no-build python scripts/run_f26_acceptance.py --out reports/f26_acceptance_result.json
 ```
 
-`--out` 只接受相对路径 `reports/f26_acceptance_result.json`。退出码：`probed` 为 0，`failed` 为 1，`blocked` 为 2，`incomplete` 为 3。硬上限是 8 次补全、累计 20000 token、单次输出最多 512 token。供应商没有返回费用时 `cost_status` 为 `unknown`。验收步骤、引用规则和已记录结果见 [`reports/f26_criteria.md`](reports/f26_criteria.md)。
+`--out` 只接受相对路径 `reports/f26_acceptance_result.json`，或当前 HEAD 前缀命名的证据文件 `reports/f26_acceptance_result_<HEAD 前缀>.json`（ADR-F50）。退出码：`probed` 为 0，`failed` 为 1，`blocked` 为 2，`incomplete` 为 3。硬上限是 8 次补全、累计 20000 token、单次输出最多 512 token。供应商没有返回费用时 `cost_status` 为 `unknown`。验收步骤、引用规则和已记录结果见 [`reports/f26_criteria.md`](reports/f26_criteria.md)。
 
 ### `scripts/run_live_task_check.py`
 
@@ -236,7 +238,7 @@ F00–F27 的 `status` 都是 `done`。`readiness`：
 |---|---|
 | `kernel_engineering` | `passed` |
 | `product_engineering` | `passed` |
-| `live_ready` | `passed` |
+| `live_ready` | `pending` |
 | `codegraph_enabled` | `passed` |
 | `comparative_evidence` | `not_run` |
 
@@ -279,3 +281,10 @@ Hermes 四组在 head `fcceba5` 上用 live key 探测过一次，原样结果�
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 冻结决策 |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | 上游依据 |
 | [`tasks/backlog.yaml`](tasks/backlog.yaml) | 任务队列 |
+
+## 社区与发布
+
+- [License](LICENSE)：Apache-2.0
+- [贡献指南](CONTRIBUTING.md)
+- [安全策略](SECURITY.md)
+- [变更记录](CHANGELOG.md)

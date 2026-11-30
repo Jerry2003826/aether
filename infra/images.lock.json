@@ -66,13 +66,13 @@
       "digest_source": "registry-1.docker.io manifest index docker-content-digest",
       "linux_amd64_manifest": "sha256:918311b7b6c4c6f68b232ba516584925f6c78ad82b6fd534b98979df6438e483",
       "tor_distribution": "trixie",
-      "tor_version": "0.4.9.14-1~d13.trixie+1",
+      "tor_version": "0.4.9.17-1~d13.trixie+1",
       "tor_key_fingerprint": "A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89",
       "tor_archive": "https://deb.torproject.org/torproject.org",
-      "observed_amd64_deb_sha256": "ce850c12da1feef6036417ebf0bd83ae39558bf5357bf3dd14a7d91218f58d24",
+      "observed_amd64_deb_sha256": "1d3bfd97d3e1f28c8d05acd266aaf64655ad234484627a0f88ef025d6e9a5a6f",
       "user": "debian-tor",
       "pulled": false,
-      "note": "Debian index digest and the signed tor package were read on 2026-10-16. The image is built from infra/tor.Dockerfile. This workspace has no Docker daemon, so the image was not built here."
+      "note": "Debian index and tor package metadata were read on 2026-12-01. InRelease signature, Packages index hash and deb hash are verified by infra/tor/install_tor.py during the image build. This workspace has no Docker daemon, so the image was not built here."
     }
   ]
 }
