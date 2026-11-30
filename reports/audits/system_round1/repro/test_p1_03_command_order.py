@@ -21,7 +21,7 @@ from aether_storage.db import Database
 from aether_worker.dispatcher import deliver_pending
 from aether_worker.durable_workflow import DurableTaskWorkflow
 from aether_worker.goal_effect import apply_task_control, configure, execute_task, prepare_task
-from audit_helpers import approve_task, endpoints, fake_transport, key, project, store_for
+from audit_helpers import endpoints, fake_transport, key, project, store_for
 
 FACT = "接口请求上限为每分钟六十次。"
 GOAL = "根据资料，接口每分钟最多允许多少次请求？只回答请求限额。"
@@ -64,18 +64,17 @@ def _command(client, project_id: str, task_id: str, headers: dict[str, str], kin
 
 
 def test_dispatcher_keeps_per_task_order_when_one_signal_fails(client, role_urls) -> None:
-    owner, project_id, headers = project(client)
+    _owner, project_id, headers = project(client)
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": GOAL})
     assert created.status_code == 202, created.text
     task_id = created.json()["resource_id"]
-    approve_task(role_urls, owner_id=owner, project_id=project_id, task_id=task_id)
     _command(client, project_id, task_id, headers, "pause")
     _command(client, project_id, task_id, headers, "resume")
     recorder = _Recorder("pause")
     dispatcher = Database(role_urls["aether_dispatcher"])
     asyncio.run(deliver_pending(dispatcher, recorder, task_queue="audit-order"))  # type: ignore[arg-type]
     asyncio.run(deliver_pending(dispatcher, recorder, task_queue="audit-order"))  # type: ignore[arg-type]
-    assert recorder.order == ["start", "approve_goal", "pause", "resume"], f"实际送达顺序 {recorder.order}，用户发出的顺序是 start, approve_goal, pause, resume"
+    assert recorder.order == ["start", "pause", "resume"], f"实际送达顺序 {recorder.order}，用户发出的顺序是 start, pause, resume"
 
 
 class _FlakyHandle:
@@ -123,7 +122,6 @@ def test_cancel_then_resume_never_runs_the_model_when_a_signal_is_retried(client
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": GOAL})
     assert created.status_code == 202, created.text
     task_id = created.json()["resource_id"]
-    approve_task(role_urls, owner_id=owner, project_id=project_id, task_id=task_id)
     _command(client, project_id, task_id, headers, "pause")
     worker = Database(role_urls["aether_worker"])
     dispatcher = Database(role_urls["aether_dispatcher"])

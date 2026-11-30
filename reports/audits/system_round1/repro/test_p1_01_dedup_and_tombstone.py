@@ -56,7 +56,17 @@ def test_deleting_an_upload_does_not_delete_another_tasks_answer(client, role_ur
 
 
 def test_a_deleted_answer_does_not_break_a_later_identical_answer(client, role_urls) -> None:
-    owner, project_id, headers, _answer, scripted = answered_task(client, role_urls, delete_answer=True)
+    owner, project_id, headers, answer, scripted = answered_task(client, role_urls, delete_answer=False)
+    data = client.get(f"/v1/projects/{project_id}/artifacts/{answer}")
+    assert data.status_code == 200, data.text
+    uploaded = client.post(
+        f"/v1/projects/{project_id}/artifacts",
+        headers={**headers, "Idempotency-Key": key()},
+        files={"file": ("deleted-copy.txt", data.content, "text/plain")},
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    removed = client.delete(f"/v1/projects/{project_id}/artifacts/{uploaded.json()['artifact_id']}", headers={**headers, "Idempotency-Key": key()})
+    assert removed.status_code == 204, removed.text
     created = client.post(f"/v1/projects/{project_id}/tasks", headers={**headers, "Idempotency-Key": key()}, json={"goal": FACT_GOAL})
     assert created.status_code == 202, created.text
     second = {"project_id": project_id, "task_id": created.json()["resource_id"], "command_id": created.json()["command_id"]}

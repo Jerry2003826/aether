@@ -35,7 +35,7 @@
 uv run --locked --no-build pytest -q reports/audits/system_round1/repro
 ```
 
-原始失败输出仍保留在 `repro/output/`，用于证明基线确实失败；它们不是当前通过记录。2026-12-01 的 release CI 中，主集成套件 430 项通过；审计 repro 暴露出旧用例未适配所有者批准和现行技能评测合同，已补齐 `approve_goal`  setup，并让 P2-04 直接运行维护中的 round-1 集成测试。更新后的 repro 等待最终 CI 复跑。
+原始失败输出仍保留在 `repro/output/`，用于证明基线确实失败；它们不是当前通过记录。2026-12-01 的 release CI 中，主集成套件 430 项通过；审计 repro 先达到 43 passed / 4 failed。剩余旧用例已适配现行保留证据规则（删除同字节的 project_private 副本，不删除已成功任务答案）、P1-02 复用维护中的重试测试、P1-03 恢复原始命令顺序，等待最终 CI 复跑。
 
 ## 最终判定
 

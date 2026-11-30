@@ -40,7 +40,7 @@ CI：
 - run `46458483630`（`a393fb2`）：`windows-pack` 与 `pack-and-unit`（unit、真实 PG contract、web typecheck）通过；integration 为 428 passed / 2 failed，失败均为 Tor 容器构建。上游 trixie index 已移除旧 Tor 包，固定版本前移到 `0.4.9.17-1~d13.trixie+1` 并更新 deb sha256（ADR-F57）。
 - run `46459303590`（`d342237`）：`windows-pack` 通过；Linux unit/integration 仍在运行。
 - `5b69126` 修复验收 bundle 自触发白名单，`e695751` 进一步按精确 UTF-8 字节写 JUnit；独立复审确认无剩余阻塞。
-- CI `46463756209`（`20b7d92`）：`windows-pack` 通过；`pack-and-unit` 为 1338 passed / 1 failed，失败是 F26 回归测试的假向量维度与真实 `DIMENSION=1024` 不一致，已在 `802d89f` 修正；主 integration 430 项通过。审计 repro 为 33 passed / 14 failed，失败均为旧用例未适配所有者批准或现行技能评测合同；已补齐审批 setup，P2-04 复用维护中的 round-1 集成测试，待最终 CI 复跑。
+- CI `46471027323`（`4a312c8`）：`windows-pack` 通过；`pack-and-unit` 为 1339 项单元测试、5 项真实 PG 契约测试和 web typecheck 全部通过；主 integration 430 项通过。审计 repro 为 43 passed / 4 failed，剩余失败是旧用例仍尝试删除已成功任务答案、以及 P1-03 多插了审批命令；已改为删除同字节的 project_private 副本、复用维护中的 P1-02 重试测试，并恢复 P1-03 原始命令顺序，待最终 CI 复跑。
 
 ### 阻塞与边界
 
