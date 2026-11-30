@@ -50,6 +50,8 @@ export AETHER_ADMIN_DATABASE_URL='postgresql://postgres:...@127.0.0.1:5432/postg
 export AETHER_TEMPORAL_ADDRESS=127.0.0.1:7233
 ```
 
+`make acceptance-report` 会读取 `reports/junit.xml`、`STATUS.json`，并在 `reports/acceptance-binding.json` 存在时加载它。binding 必须与 JUnit 属性、当前提交和 F26 证据链一致；手改 `STATUS.json` 不能替代证据。
+
 ## 提交规范
 
 - 一个提交只做一件可解释的事。
