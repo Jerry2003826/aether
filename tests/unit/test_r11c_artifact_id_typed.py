@@ -23,7 +23,8 @@ def test_a_non_uuid_artifact_id_is_not_found_without_a_query(tmp_path, artifact_
     assert failure.value.code == "not_found"
 
 
-def test_a_uuid_object_is_queried_instead_of_rejected_as_missing(tmp_path) -> None:
+@pytest.mark.parametrize("form", ["object", "canonical", "urn"])
+def test_uuid_forms_are_canonicalized_before_the_query(tmp_path, form: str) -> None:
     seen: list[object] = []
 
     class _Result:
@@ -49,8 +50,17 @@ def test_a_uuid_object_is_queried_instead_of_rejected_as_missing(tmp_path) -> No
             return False
 
     artifact_id = uuid.uuid4()
+    value = artifact_id if form == "object" else str(artifact_id) if form == "canonical" else f"urn:uuid:{artifact_id}"
     store = ArtifactStore(tmp_path / "artifacts", _Database())  # type: ignore[arg-type]
     with pytest.raises(ArtifactError) as failure:
-        store.get(owner_id="o", project_id="p", artifact_id=artifact_id)
+        store.get(owner_id="o", project_id="p", artifact_id=value)
     assert failure.value.code == "not_found"
-    assert seen == [artifact_id]
+    assert seen == [str(artifact_id)]
+
+
+@pytest.mark.parametrize("artifact_id", ["None", "", "not-a-uuid", None])
+def test_tombstone_rejects_a_non_uuid_before_the_query(tmp_path, artifact_id) -> None:
+    store = ArtifactStore(tmp_path / "artifacts", _NoDatabase())  # type: ignore[arg-type]
+    with pytest.raises(ArtifactError) as failure:
+        store.tombstone(owner_id="o", project_id="p", artifact_id=artifact_id)  # type: ignore[arg-type]
+    assert failure.value.code == "not_found"

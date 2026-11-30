@@ -54,7 +54,7 @@ python scripts/run_hermes_compare.py
 - [x] 读取仓库规则、冻结范围、产品定义、交付状态和交接记录。
 - [x] 确认主分支 CI 为 success，PR #32 为 open 且 CI 为 success。
 - [x] 创建 `release/v1.4.0` 分支，基线为 PR #32 head `d20de3b`。
-- [ ] 完成 PR #32 代码审查。
+- [x] 完成 PR #32 独立代码审查；发现 1 个阻塞项和 5 个非阻塞风险。
 - [x] 准备 Python 3.13、uv、pnpm 环境。
 - [ ] 准备 Docker/PostgreSQL/Temporal 环境（WSL2 未启用，见阻塞）。
 - [ ] 运行全量工程门禁并修复失败。
@@ -82,8 +82,10 @@ python scripts/run_hermes_compare.py
 - 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
 - 提交 `a393fb2` 已推送，触发 CI run `46458483630`；新增 `windows-pack` job 已通过，Linux unit/integration 仍在运行。
 - 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归；提交 `d342237` 更新交付状态与审计测试入口。
-- 最新提交 `d342237` 已推送，触发 CI run `46459303590`。
+- 最新提交 `d342237` 已推送，触发 CI run `46459303590`；`windows-pack` 已通过。
 - `pnpm build` 生产构建通过。
+- 独立审查阻塞项已修：F26 改为只调用现场 BGE 编码器，`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
+- 非阻塞风险已修：镜像准备阶段不再套用角色停滞阈值（ADR-F56）；放宽 blocking readline 测试的 50ms 时序容差；集成测试清理 bootstrap secret；UUID 形式先规范化再查询；`make acceptance-report` 改为加载可选 binding 文件。
 - 在临时目录干净克隆 `release/v1.4.0@d342237`：`uv sync`、`verify_freeze`、76 项参考测试、`pnpm install` 和 `pnpm typecheck` 全部通过。
 - 尝试在 Windows 运行 `scripts/run_f26_acceptance.py`，在导入阶段因 `fcntl` 缺失失败；未生成 blocked 结果文件，未调用模型。F26/Hermes live 验收仍需 Linux/Docker 与模型变量。
 

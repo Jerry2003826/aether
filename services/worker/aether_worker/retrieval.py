@@ -214,6 +214,16 @@ def encode_texts(texts: list[str]) -> list[list[float]]:
     return chosen
 
 
+def encode_texts_live(texts: list[str]) -> list[list[float]]:
+    """Encode every text with the pinned live BGE-M3 runtime, never measured overrides."""
+    if not texts:
+        return []
+    vectors = _encode_live(texts)
+    if len(vectors) != len(texts):
+        raise RetrievalError("encode_failed")
+    return vectors
+
+
 def _rerank_live(pairs: list[list[str]]) -> list[float]:
     try:
         completed = subprocess.run(

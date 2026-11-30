@@ -42,8 +42,9 @@ def wait_worker_ready(
 ) -> None:
     """Return once READY is in bucket; fail at once on START_FAILED or exit, on a stall, or past the total.
 
-    `now` is a monotonic clock. The total starts after the image-ready phase (image preparation is
-    outside the start budget); the stall check covers the whole start.
+    `now` is a monotonic clock. Image preparation is outside both the total and stall budgets:
+    `_prepare_runner_image` has its own timeout, and a silent image build may legitimately exceed
+    the role stall budget. The stall check starts only after the image-ready phase.
     """
     seen = 0
     last_progress = now()
@@ -63,7 +64,7 @@ def wait_worker_ready(
             last_progress = current
         if proc.poll() is not None:
             raise WorkerStartFailed(f"worker 启动中退出 {proc.returncode}: {''.join(lines[-40:])}")
-        if current - last_progress > stall_seconds:
+        if total_from is not None and current - last_progress > stall_seconds:
             raise WorkerStartFailed(f"worker 启动停滞 {stall_seconds:.0f}s 无新输出: {''.join(lines[-40:])}")
         if total_from is not None and current - total_from > total_seconds:
             raise WorkerStartFailed(f"worker 启动超过 {total_seconds:.0f}s: {''.join(lines[-40:])}")

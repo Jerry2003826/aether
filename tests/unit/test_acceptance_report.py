@@ -333,6 +333,7 @@ class _Chain:
         self.status.write_text(json.dumps(body), encoding="utf-8")
         (self.repo / "src" / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
         (self.repo / "reports" / "HANDOFF.md").write_text("# handoff\n", encoding="utf-8")
+        (self.repo / ".gitignore").write_text("config/retrieval/measured.json\n.venv/\n", encoding="utf-8")
         self.evidence_commit = _commit_all(self.repo, "code")
         short = self.evidence_commit[:7]
         evidence_body: dict[str, object] = {
@@ -441,6 +442,27 @@ def test_change_inside_evidence_whitelist_keeps_evidence(tmp_path: Path) -> None
     (chain.repo / "reports" / "f26_acceptance_result_old.json").write_text("{}", encoding="utf-8")
     chain.commit("record")
     report = chain.report()
+    assert report["live_ready"] is True
+    assert report["live_ready_state"] == "passed"
+
+
+def test_ignored_runtime_config_input_resets_live_ready_to_pending(tmp_path: Path) -> None:
+    chain = _Chain(tmp_path)
+    assert chain.report()["live_ready_state"] == "passed"
+    target = chain.repo / "config" / "retrieval" / "measured.json"
+    target.parent.mkdir(parents=True)
+    target.write_text('{"vectors": {}}', encoding="utf-8")
+    report = chain.report(commit=_git(chain.repo, "rev-parse", "HEAD"))
+    assert report["live_ready"] is False
+    assert report["live_ready_state"] == "pending"
+
+
+def test_ignored_non_runtime_file_does_not_reset_live_ready(tmp_path: Path) -> None:
+    chain = _Chain(tmp_path)
+    target = chain.repo / ".venv" / "runtime.txt"
+    target.parent.mkdir(parents=True)
+    target.write_text("cache\n", encoding="utf-8")
+    report = chain.report(commit=_git(chain.repo, "rev-parse", "HEAD"))
     assert report["live_ready"] is True
     assert report["live_ready_state"] == "passed"
 

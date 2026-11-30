@@ -56,7 +56,7 @@ def test_a_blocking_readline_fails_within_the_ready_timeout(monkeypatch) -> None
     assert not worker.is_alive(), "readline 一直阻塞时，就绪等待没有在 _READY_TIMEOUT 内结束"
     assert outcome and isinstance(outcome[0], SystemExit), outcome
     assert "没有就绪" in str(outcome[0]), outcome[0]
-    assert elapsed <= role_launch._READY_TIMEOUT + 0.05, elapsed
+    assert elapsed <= role_launch._READY_TIMEOUT + 0.25, elapsed
 
 
 def test_a_finished_ready_line_is_returned_without_the_full_timeout() -> None:

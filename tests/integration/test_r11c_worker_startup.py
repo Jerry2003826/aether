@@ -28,8 +28,9 @@ asyncio.run(serve(role_hook=role_hook))
 """
 
 
-def _env(role_urls: dict[str, str], tmp_path: Path, address: str) -> dict[str, str]:
+def _env(role_urls: dict[str, str], tmp_path: Path, address: str, request) -> dict[str, str]:
     secret_path = ROOT / "secrets" / f"r11c-startup-{uuid.uuid4().hex}.json"
+    request.addfinalizer(lambda: secret_path.unlink(missing_ok=True))
     issue_bootstrap_secret(secret_path)
     env = _service_env(
         role_urls,
@@ -44,8 +45,8 @@ def _env(role_urls: dict[str, str], tmp_path: Path, address: str) -> dict[str, s
     return env
 
 
-def test_a_slow_but_progressing_worker_start_is_waited_for(role_urls, clean_db, tmp_path: Path) -> None:
-    env = _env(role_urls, tmp_path, _temporal_address())
+def test_a_slow_but_progressing_worker_start_is_waited_for(role_urls, clean_db, tmp_path: Path, request) -> None:
+    env = _env(role_urls, tmp_path, _temporal_address(), request)
     logs: list[str] = []
     worker = _start([sys.executable, "-c", _SLOW_START], env, logs)
     try:
@@ -64,8 +65,8 @@ def test_a_slow_but_progressing_worker_start_is_waited_for(role_urls, clean_db, 
         _stop(worker)
 
 
-def test_an_unreachable_temporal_reports_the_failed_phase(role_urls, clean_db, tmp_path: Path) -> None:
-    env = _env(role_urls, tmp_path, f"127.0.0.1:{_port()}")
+def test_an_unreachable_temporal_reports_the_failed_phase(role_urls, clean_db, tmp_path: Path, request) -> None:
+    env = _env(role_urls, tmp_path, f"127.0.0.1:{_port()}", request)
     logs: list[str] = []
     worker = _start([sys.executable, "-m", "aether_worker"], env, logs)
     try:

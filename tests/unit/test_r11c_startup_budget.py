@@ -80,6 +80,12 @@ def test_image_preparation_is_outside_the_total() -> None:
     _run(prep + rest)
 
 
+def test_silent_image_preparation_is_outside_the_stall_budget() -> None:
+    prep = [(sb.STALL_SECONDS + 1.0, None)]
+    rest = [(0.1, "aether-worker-phase step=image-ready"), (0.1, "aether-worker-ready")]
+    _run(prep + rest)
+
+
 def test_a_monotonic_gap_is_a_stall_even_when_a_later_line_would_be_ready() -> None:
     """time.monotonic() does not move while the box is paused, so a gap in it is real elapsed time.
 

@@ -19,6 +19,7 @@ head `4f1ca09` 的重跑结果已原样保存，退出码 0。Docker 在场，ke
 - 仓库根目录的控制面锁：下面的 `uv run --locked --no-build` 会用它。不要另装一份 pip 包。
 - OpenHands 不需要单独的容器镜像。在 `environments/openhands` 里执行 `uv sync --frozen`，装上钉住的 `openhands-sdk`、`openhands-tools`、`openhands-workspace`、`openhands-agent-server`，版本都是 1.54.0。
 - 在 `environments/ml` 里执行 `uv sync --frozen`。编码器是这里的 `FlagEmbedding`。第一次会下载 `BAAI/bge-m3`，revision `5617a9f61b028005a4858fdac845db406aefb181`。
+- F26 只接受现场 BGE 编码结果；`config/retrieval/measured.json` 等被忽略的运行时配置输入不得用于验收，存在时 `live_ready` 保持 pending（ADR-F55）。
 - `docker pull python:3.12-alpine`。独立测试和网络隔离都用这个镜像。
 
 ```sh

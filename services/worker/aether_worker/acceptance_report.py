@@ -12,8 +12,10 @@ itself), an acceptance verdict that names the evidence by path, sha256 and full
 commit, and an owner approval that names the verdict and evidence by sha256.
 The evidence commit must be an ancestor of the current commit, and the only
 paths allowed to differ between them are the evidence whitelist
-(``reports/f26_acceptance_result*.json`` and ``reports/HANDOFF.md``). Any other
-change, STATUS.json included, sends ``live_ready_state`` back to ``pending``.
+(``reports/f26_acceptance_result*.json`` and ``reports/HANDOFF.md``). Ignored
+runtime inputs under config/, evals/ or contracts/ also send
+``live_ready_state`` back to ``pending``. Any other change, STATUS.json
+included, has the same effect.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ _FULL_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _EVIDENCE_DIR = "reports"
 _EVIDENCE_GLOB = "f26_acceptance_result*.json"
 _EVIDENCE_FILES = frozenset({"reports/HANDOFF.md"})
+_RUNTIME_INPUT_ROOTS = ("config/", "evals/", "contracts/")
 _SECTIONS = ("protocol", "coding", "research", "linux_isolation")
 
 
@@ -240,9 +243,13 @@ def _only_evidence_changed(root: Path, evidence_commit: str, current_commit: str
         return False
     changed = _git(root, "diff", "--no-renames", "--name-only", "-z", evidence_commit, "--")
     untracked = _git(root, "ls-files", "--others", "--exclude-standard", "-z")
-    if changed is None or untracked is None or changed.returncode != 0 or untracked.returncode != 0:
+    ignored = _git(root, "ls-files", "--others", "--ignored", "--exclude-standard", "-z")
+    if changed is None or untracked is None or ignored is None or changed.returncode != 0 or untracked.returncode != 0 or ignored.returncode != 0:
         return False
     paths = [item for item in (changed.stdout + untracked.stdout).decode("utf-8", "surrogateescape").split("\0") if item]
+    ignored_paths = [item for item in ignored.stdout.decode("utf-8", "surrogateescape").split("\0") if item]
+    if any(path.startswith(_RUNTIME_INPUT_ROOTS) for path in ignored_paths):
+        return False
     return all(is_evidence_path(path) for path in paths)
 
 

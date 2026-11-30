@@ -24,7 +24,7 @@ test-security:
 	AETHER_REQUIRE_SERVICES=1 $(UV) run pytest -q tests/unit/test_attack_carriers.py tests/integration/test_security_regression.py
 
 acceptance-report:
-	$(UV) run python -c 'from aether_worker.acceptance_report import build_report; print(build_report(__import__("pathlib").Path("reports/junit.xml"), __import__("pathlib").Path("STATUS.json")))'
+	$(UV) run python scripts/acceptance_report.py
 
 demo-live:
 	$(UV) run python scripts/run_f26_live.py --out reports/f26_live_result.json

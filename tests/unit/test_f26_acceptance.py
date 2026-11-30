@@ -479,12 +479,15 @@ def test_missing_docker_does_not_spend_a_coding_call(monkeypatch) -> None:
     assert report["live_ready"] is False
 
 
-def test_fixture_vectors_are_not_a_live_encoder(monkeypatch) -> None:
-    monkeypatch.setattr("aether_worker.f26_acceptance._encoder_mode", lambda _texts: "fixture")
+def test_hybrid_uses_live_encoder_and_never_reads_measured_vectors(monkeypatch) -> None:
+    def forbidden() -> dict[str, object]:
+        raise AssertionError("F26 must not read measured vector overrides")
+
+    monkeypatch.setattr("aether_worker.retrieval._measured", forbidden)
+    monkeypatch.setattr("aether_worker.f26_acceptance.encode_texts_live", _encode)
     result = _hybrid(_read_sources(), None)
-    assert result["status"] == "not_run"
-    assert result["reason"] == "fixture_vectors_not_live"
-    assert result["encoder"] == "fixture"
+    assert result["status"] == "pass"
+    assert result["encoder"] == "live"
 
 
 def test_gateway_drops_extra_fields_and_rejects_other_models() -> None:
