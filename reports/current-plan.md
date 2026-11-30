@@ -81,7 +81,11 @@ python scripts/run_hermes_compare.py
 - 新增 `CHANGELOG.md`、`SECURITY.md`、`CONTRIBUTING.md`、`RELEASE_NOTES_v1.4.0.md`，README 增加社区/发布链接和 Windows 测试说明。
 - 将系统审计第一轮 `repro/` 回归套件从审计分支取回，并加入 Linux integration CI；P1-02 复现已按修复后的确定性失败不变量更新。
 - 提交 `a393fb2` 已推送，触发 CI run `46458483630`；新增 `windows-pack` job 已通过，Linux unit/integration 仍在运行。
-- 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归。
+- 提交 `d6695ad` 更新审计文件摘要；提交 `6d00706` 更新 P1-02 审计回归；提交 `d342237` 更新交付状态与审计测试入口。
+- 最新提交 `d342237` 已推送，触发 CI run `46459303590`。
+- `pnpm build` 生产构建通过。
+- 在临时目录干净克隆 `release/v1.4.0@d342237`：`uv sync`、`verify_freeze`、76 项参考测试、`pnpm install` 和 `pnpm typecheck` 全部通过。
+- 尝试在 Windows 运行 `scripts/run_f26_acceptance.py`，在导入阶段因 `fcntl` 缺失失败；未生成 blocked 结果文件，未调用模型。F26/Hermes live 验收仍需 Linux/Docker 与模型变量。
 
 ## 阻塞
 
