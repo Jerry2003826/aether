@@ -1,0 +1,40 @@
+name: f26-live
+
+on:
+  workflow_dispatch:
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86
+        with:
+          python-version: "3.13"
+      - name: Resolve control-plane lock
+        run: uv sync --locked --no-build
+      - name: Resolve OpenHands lock
+        run: uv sync --locked --no-build
+        working-directory: environments/openhands
+      - name: Resolve ML lock
+        run: uv sync --frozen
+        working-directory: environments/ml
+      - name: Build OpenHands coding image
+        run: uv run --locked --no-build python scripts/build_openhands_sandbox.py
+      - name: Run F26 live acceptance
+        env:
+          AETHER_LIVE_MODEL_KEY: ${{ secrets.AETHER_LIVE_MODEL_KEY }}
+          AETHER_LIVE_MODEL_BASE: ${{ vars.AETHER_LIVE_MODEL_BASE || 'https://api.deepseek.com/v1' }}
+          AETHER_LIVE_MODEL_ALIAS: ${{ vars.AETHER_LIVE_MODEL_ALIAS || 'deepseek-chat' }}
+        run: |
+          : "${AETHER_LIVE_MODEL_KEY:?missing GitHub secret AETHER_LIVE_MODEL_KEY}"
+          out="reports/f26_acceptance_result_${GITHUB_SHA::7}.json"
+          uv run --locked --no-build python scripts/run_f26_acceptance.py --out "$out"
+      - name: Upload F26 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: f26-evidence-${{ github.sha }}
+          path: reports/f26_acceptance_result_*.json
+          if-no-files-found: warn
+          retention-days: 30
