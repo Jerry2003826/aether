@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from aether_worker.acceptance_report import build_report
+from scripts import acceptance_report as report_script
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORDED_F26 = ROOT / "reports" / "f26_acceptance_result.json"
@@ -409,6 +410,39 @@ def test_evidence_verdict_and_owner_approval_bound_to_current_commit_is_live_rea
     report = _Chain(tmp_path).report()
     assert report["passed"] is True
     assert report["binding_consistent"] is True
+    assert report["live_ready"] is True
+    assert report["live_ready_state"] == "passed"
+
+
+def test_report_script_bundle_does_not_invalidate_its_own_evidence(tmp_path: Path, capsys) -> None:
+    chain = _Chain(tmp_path)
+    head = _git(chain.repo, "rev-parse", "HEAD")
+    junit = chain.tmp / "junit.xml"
+    junit.write_text(
+        '<testsuite tests="1" failures="0" errors="0" skipped="0">'
+        "<properties>"
+        f'<property name="aether.git_commit" value="{head}"/>'
+        '<property name="aether.environment" value="synthetic"/>'
+        '<property name="aether.mode" value="live"/>'
+        f'<property name="aether.config_sha256" value="{_CONFIG}"/>'
+        f'<property name="aether.artifact.acceptance" value="{chain.evidence_sha}"/>'
+        '<property name="aether.required_cases" value="mod::ok"/>'
+        "</properties>"
+        '<testcase classname="mod" name="ok"/>'
+        "</testsuite>",
+        encoding="utf-8",
+    )
+    binding = {
+        "git_commit": head,
+        "environment": "synthetic",
+        "mode": "live",
+        "config_sha256": _CONFIG,
+        "artifact_hashes": {"junit": _sha(junit), "acceptance": chain.evidence_sha},
+    }
+    bundle = chain.repo / "reports" / "f26_acceptance_result_bundle.json"
+    bundle.write_text(json.dumps({"kind": "f26_acceptance_bundle", "junit": junit.read_text(encoding="utf-8"), "binding": binding}), encoding="utf-8")
+    assert report_script.main(["--status", str(chain.status), "--bundle", str(bundle)]) == 0
+    report = json.loads(capsys.readouterr().out)
     assert report["live_ready"] is True
     assert report["live_ready_state"] == "passed"
 

@@ -85,7 +85,7 @@ python scripts/run_hermes_compare.py
 - 最新提交 `d342237` 已推送，触发 CI run `46459303590`；`windows-pack` 已通过。
 - `pnpm build` 生产构建通过。
 - 独立审查阻塞项已修：F26 改为只调用现场 BGE 编码器，`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
-- 非阻塞风险已修：镜像准备阶段不再套用角色停滞阈值（ADR-F56）；放宽 blocking readline 测试的 50ms 时序容差；集成测试清理 bootstrap secret；UUID 形式先规范化再查询；`make acceptance-report` 改为加载可选 binding 文件。
+- 非阻塞风险已修：镜像准备阶段不再套用角色停滞阈值（ADR-F56）；放宽 blocking readline 测试的 50ms 时序容差；集成测试清理 bootstrap secret；UUID 形式先规范化再查询；`make acceptance-report` 改为从白名单内的 `reports/f26_acceptance_result_bundle.json` 读取 JUnit/binding，临时 JUnit 放仓库外，避免报告输入自己触发证据白名单。
 - 在临时目录干净克隆 `release/v1.4.0@d342237`：`uv sync`、`verify_freeze`、76 项参考测试、`pnpm install` 和 `pnpm typecheck` 全部通过。
 - 尝试在 Windows 运行 `scripts/run_f26_acceptance.py`，在导入阶段因 `fcntl` 缺失失败；未生成 blocked 结果文件，未调用模型。F26/Hermes live 验收仍需 Linux/Docker 与模型变量。
 

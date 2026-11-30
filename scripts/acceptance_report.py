@@ -1,28 +1,38 @@
-"""Build the delivery report from JUnit, STATUS and an optional evidence binding."""
+"""Build the delivery report from JUnit, STATUS and an optional evidence bundle."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 from aether_worker.acceptance_report import build_report
 
 ROOT = Path(__file__).resolve().parents[1]
+_BUNDLE_KIND = "f26_acceptance_bundle"
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--junit", type=Path, default=ROOT / "reports" / "junit.xml")
     parser.add_argument("--status", type=Path, default=ROOT / "STATUS.json")
-    parser.add_argument("--binding", type=Path, default=ROOT / "reports" / "acceptance-binding.json")
+    parser.add_argument("--bundle", type=Path, default=ROOT / "reports" / "f26_acceptance_result_bundle.json")
+    parser.add_argument("--binding", type=Path, help="optional legacy binding file; prefer --bundle")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
 
-    binding = None
-    if args.binding.is_file():
-        binding = json.loads(args.binding.read_text(encoding="utf-8"))
-    report = build_report(args.junit, args.status, binding=binding)
+    with tempfile.TemporaryDirectory(prefix="aether-acceptance-") as temporary:
+        junit = args.junit
+        binding = json.loads(args.binding.read_text(encoding="utf-8")) if args.binding is not None else None
+        if args.bundle.is_file():
+            bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
+            if bundle.get("kind") != _BUNDLE_KIND or not isinstance(bundle.get("junit"), str) or not isinstance(bundle.get("binding"), dict):
+                raise SystemExit("invalid acceptance bundle")
+            junit = Path(temporary) / "junit.xml"
+            junit.write_text(bundle["junit"], encoding="utf-8")
+            binding = bundle["binding"]
+        report = build_report(junit, args.status, binding=binding)
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)

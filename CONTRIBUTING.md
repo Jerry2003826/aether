@@ -50,7 +50,7 @@ export AETHER_ADMIN_DATABASE_URL='postgresql://postgres:...@127.0.0.1:5432/postg
 export AETHER_TEMPORAL_ADDRESS=127.0.0.1:7233
 ```
 
-`make acceptance-report` 会读取 `reports/junit.xml`、`STATUS.json`，并在 `reports/acceptance-binding.json` 存在时加载它。binding 必须与 JUnit 属性、当前提交和 F26 证据链一致；手改 `STATUS.json` 不能替代证据。
+`make acceptance-report` 会读取 `STATUS.json`，并优先读取 `reports/f26_acceptance_result_bundle.json`。bundle 的 `kind` 为 `f26_acceptance_bundle`，包含 `junit` 文本和 `binding` 对象；JUnit 临时文件放在仓库外，避免报告输入自己触发证据白名单检查。binding 必须与 JUnit 属性、当前提交和 F26 证据链一致；手改 `STATUS.json` 不能替代证据。没有 bundle 时回退到 `reports/junit.xml`，此时 live readiness 保持 pending。
 
 ## 提交规范
 
