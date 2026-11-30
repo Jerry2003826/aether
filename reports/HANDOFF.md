@@ -2,11 +2,11 @@
 
 ## 当前交接（分支 `release/v1.4.0`，代码 `e695751`，2026-12-01）
 
-目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，没有合并或打 tag。
+目标：在 PR #32 基础上完成 v1.4.0 发布收尾。`main` 仍停在 `8e90c91`；本分支基于 PR #32 head `d20de3b`，已创建发布 PR #33，没有合并或打 tag。
 
 ### 已完成
 
-- 审查 PR #32 的 74 个变更文件、3385 insertions/227 deletions；sys01 原子性未发现阻塞问题。
+- 审查 PR #32 的 74 个变更文件、3385 insertions/227 deletions；sys01 原子性未发现阻塞问题。后续验收 bundle 的自触发白名单与 Windows 换行两个阻塞项也已修复并由独立复审确认关闭。
 - 修复独立审查的阻塞项：F26 只调用现场 BGE 编码器，不再读取 `config/retrieval/measured.json`；`acceptance_report` 拒绝 `config/`、`evals/`、`contracts/` 下被忽略的运行时输入（ADR-F55）。
 - 修复镜像准备静默构建超过 75 秒被误判停滞的问题；镜像准备仍受自己的 timeout 约束（ADR-F56）。
 - 放宽 blocking readline 测试的时序容差；集成测试清理 bootstrap secret；UUID 的 `urn:uuid:` 形式先规范化再查询；`make acceptance-report` 改为从白名单内的 `reports/f26_acceptance_result_bundle.json` 读取 JUnit/binding，临时 JUnit 放在仓库外，避免报告输入自己触发证据白名单。

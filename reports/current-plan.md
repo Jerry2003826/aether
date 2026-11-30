@@ -53,7 +53,7 @@ python scripts/run_hermes_compare.py
 
 - [x] 读取仓库规则、冻结范围、产品定义、交付状态和交接记录。
 - [x] 确认主分支 CI 为 success，PR #32 为 open 且 CI 为 success。
-- [x] 创建 `release/v1.4.0` 分支，基线为 PR #32 head `d20de3b`。
+- [x] 创建 `release/v1.4.0` 分支，基线为 PR #32 head `d20de3b`；已创建发布 PR #33。
 - [x] 完成 PR #32 独立代码审查；发现 1 个阻塞项和 5 个非阻塞风险。
 - [x] 准备 Python 3.13、uv、pnpm 环境。
 - [ ] 准备 Docker/PostgreSQL/Temporal 环境（WSL2 未启用，见阻塞）。
