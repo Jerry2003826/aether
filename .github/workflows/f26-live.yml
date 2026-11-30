@@ -28,8 +28,8 @@ jobs:
       - name: Run F26 live acceptance
         env:
           AETHER_LIVE_MODEL_KEY: ${{ secrets.AETHER_LIVE_MODEL_KEY }}
-          AETHER_LIVE_MODEL_BASE: ${{ vars.AETHER_LIVE_MODEL_BASE || 'https://api.deepseek.com/v1' }}
-          AETHER_LIVE_MODEL_ALIAS: ${{ vars.AETHER_LIVE_MODEL_ALIAS || 'deepseek-chat' }}
+          AETHER_LIVE_MODEL_BASE: ${{ vars.AETHER_LIVE_MODEL_BASE || secrets.AETHER_LIVE_MODEL_BASE || 'https://api.deepseek.com/v1' }}
+          AETHER_LIVE_MODEL_ALIAS: ${{ vars.AETHER_LIVE_MODEL_ALIAS || secrets.AETHER_LIVE_MODEL_ALIAS || 'deepseek-chat' }}
         run: |
           : "${AETHER_LIVE_MODEL_KEY:?missing GitHub secret AETHER_LIVE_MODEL_KEY}"
           out="reports/f26_acceptance_result_${GITHUB_SHA::7}.json"
