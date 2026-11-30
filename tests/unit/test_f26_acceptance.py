@@ -622,10 +622,13 @@ def test_script_can_write_evidence_named_after_current_head(tmp_path: Path, monk
         assert written["live_ready"] is False
     assert not module.RESULT_PATH.exists()
     other = "0" * 7 if not head.startswith("0000000") else "1" * 7
+    upper = head[:7].upper()
+    if upper == head[:7]:
+        upper = "A" + head[1:7]
     for bad in (
         f"reports/f26_acceptance_result_{other}.json",
         f"reports/f26_acceptance_result_{head[:6]}.json",
-        f"reports/f26_acceptance_result_{head[:7].upper()}.json",
+        f"reports/f26_acceptance_result_{upper}.json",
         f"reports/f26_acceptance_result_{head[:7]}.verdict.json",
         f"reports/f26_acceptance_result_{head[:7]}.approval.json",
         f"reports/x/f26_acceptance_result_{head[:7]}.json",
